@@ -468,7 +468,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="465"/>
         <source>broker.example.com</source>
-        <translation>broker.example.com</translation>
+        <translation>broker.exempel.se</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="470"/>
