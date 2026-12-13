@@ -56,8 +56,8 @@ jobs:
           url=$(gh pr create --repo "$REPO" \
             --head "$HEAD_BRANCH" --base "$BASE_BRANCH" \
             --reviewer "$REVIEWERS" \
-            --title "Übersetzungen von Weblate" \
-            --body "Automatisch erstellter Pull Request mit neuen Übersetzungen aus [Weblate](https://hosted.weblate.org/).
+            --title "New Weblate translations" \
+            --body "Automatic created Pull Request with new translations from [Weblate](https://hosted.weblate.org/).
 
           From Commit ${GITHUB_SHA::7}.")
           echo "Created: $url"
