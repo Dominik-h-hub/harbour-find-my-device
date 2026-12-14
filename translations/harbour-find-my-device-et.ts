@@ -734,7 +734,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="288"/>
         <source>Install background service</source>
-        <translation type="unfinished"></translation>
+        <translation>Paigalda taustateenus</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="302"/>
@@ -744,17 +744,17 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="317"/>
         <source>Background service update available (installed: %1, new: %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Saadaval on taustateenuse uuendus (paigaldatud: %1, uus: %2).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="325"/>
         <source>Update background service</source>
-        <translation type="unfinished"></translation>
+        <translation>Uuenda taustateenust</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="64"/>
         <source>deactivated</source>
-        <translation type="unfinished"></translation>
+        <translation>on lülitatud välja</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="68"/>
@@ -769,17 +769,17 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="586"/>
         <source>Will delete all userdata stored under &apos;home/&lt;user&gt;/&apos; and reboot device afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Järgnevaga kustutatakse kõik „home/&lt;kasutajanimi&gt;/“ kaustas leiduvad kasutajaandmed ja käivitatakse seade uuesti.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="404"/>
         <source>Lets the daemon turn on the system location services and accept the agreement.</source>
-        <translation type="unfinished"></translation>
+        <translation>Võimaldab taustateenusel lülitada sisse süsteemi asukohateenused ja nõustub asjakohase lepinguga.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="409"/>
         <source>Auto-enable mobile data when needed</source>
-        <translation type="unfinished"></translation>
+        <translation>Lülita vajadusel mobiilne andmeside automaatselt sisse</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="410"/>
@@ -789,22 +789,22 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="419"/>
         <source>GPS at Home</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS kodus</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="430"/>
         <source>If both fields are filled and the phone is connected to this WiFi network, these coordinates are sent instead of querying GPS (periodic updates and MQTT/SMS commands).</source>
-        <translation type="unfinished"></translation>
+        <translation>Kui mõlemad väljad on täidetud ja telefon on ühendatud selle WiFi-võrguga, saadetakse need koordinaadid GPS-i päringu asemel (perioodilised uuendused ja MQTT/SMS-käsklused).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="437"/>
         <source>WiFi SSID, e.g. MyHomeNetwork</source>
-        <translation type="unfinished"></translation>
+        <translation>WiFi SSID, nt. MinuKoduvõrk</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="443"/>
         <source>GPS coordinates to push (latitude, longitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tõuketeenusena edastatavad GPS-koordinaadid (laiuskraad, pikkuskraad)</translation>
     </message>
 </context>
 </TS>
