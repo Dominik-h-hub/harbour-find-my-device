@@ -468,7 +468,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="470"/>
         <source>Use TLS</source>
-        <translation>Kasuta TPL-si</translation>
+        <translation>Kasuta TLS-i põhist krüptimist</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="479"/>
@@ -578,7 +578,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="644"/>
         <source>Turn on if you want accept SMS commands from the whitelist. The current TOTP code is required in SMS commands.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lülita see sisse, kui soovid vastu võtta SMS-põhiseid käske lubatud loendisse kuuluvatelt numbritelt. SMS-käskudes on vaja sisestada kehtiv ühekordne salasõna (TOTP-kood).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="662"/>
@@ -718,7 +718,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="673"/>
         <source>Enrol this secret in a TOTP authenticator app on OTHER devices. The current code is required in SMS commands. Keep backup codes safe for use without an authenticator app.</source>
-        <translation type="unfinished"></translation>
+        <translation>Salvesta see saladus TOTP-algoritmi kasutavasse kaheastmelise autentimise rakendusse MÕNES MUUS seadmes. SMS-käskude puhul on vaja sisestada sel hetkel kehtiv kood. Hoia ka tagavarakoodid turvaliselt alles, et neid saaks vajadusel kasutada ilma autentimisrakenduseta.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="63"/>
@@ -729,7 +729,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="278"/>
         <source>Remote commands, SMS control and background tracking need the background service package. It runs outside the app sandbox and contains a privileged helper for reboot and SMS replies; the system installer will ask you to confirm the installation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaugjuhtimiskäsud, SMS-ipõhine juhtimine ja taustaseire nõuavad taustateenuse rakenduse kasutamist. See töötab väljaspool rakenduse aedikkäitust ja sisaldab erivolitustega abiprogrammi taaskäivitamiseks ja SMS-idele vastamiseks; süsteemi paigaldaja palub sul selle paigaldamise kinnitada.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="288"/>
@@ -739,7 +739,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="302"/>
         <source>Remote commands, SMS control and background tracking need the background service. Install the package &apos;harbour-find-my-device-daemon&apos; from the same repository this app came from (e.g. SailfishOS:Chum).</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaugjuhtimiskäsud, SMS-ipõhine juhtimine ja taustaseire eeldavad taustateenuse olemasolu. Paigalda pakett „harbour-find-my-device-daemon“ samast tarkvarahoidlast, kust pärineb ka see rakendus (nt. SailfishOS:Chum).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="317"/>
@@ -784,7 +784,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="410"/>
         <source>Lets the daemon turn on mobile data for a position push or photo upload and turn it off again afterwards. Not while connected to WLAN or roaming.</source>
-        <translation type="unfinished"></translation>
+        <translation>Võimaldab taustateenusel lülitada sisse mobiilse andmeside ja kasutada seda asukoha tõuketeavituste saatmiseks või foto üleslaadimiseks ning seejärel uuesti välja lülitada. Seda ei tehta, kui seade on ühendatud WLAN-iga või asub rändluses.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="419"/>
