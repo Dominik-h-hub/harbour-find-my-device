@@ -793,8 +793,8 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="437"/>
-        <source>WiFi SSID, e.g. MyHomeNetwork</source>
-        <translation>WLAN SSID, z.B. MyHomeNetwork</translation>
+        <source>WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G</source>
+        <translation>WLAN-SSID(s), durch Komma getrennt, z.B. MeinWLAN, MeinWLAN-5G</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="404"/>

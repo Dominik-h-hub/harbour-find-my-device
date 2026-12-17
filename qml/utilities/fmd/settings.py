@@ -25,7 +25,7 @@ DEVICE_LABEL = "device_label"
 GPS_INTERVAL_MIN = "gps_interval_min"
 AUTO_ENABLE_LOCATION = "auto_enable_location"
 AUTO_ENABLE_MOBILE_DATA = "auto_enable_mobile_data"  # temporarily, for a push
-FIXED_LOCATION_WIFI = "fixed_location_wifi"       # SSID; GPS command sends the
+FIXED_LOCATION_WIFI = "fixed_location_wifi"       # SSID(s), comma-separated; GPS sends the
 FIXED_LOCATION_COORDS = "fixed_location_coords"   # fixed "lat, lon" instead of a fix
 # MQTT
 MQTT_ENABLED = "mqtt_enabled"
@@ -59,8 +59,10 @@ _SECRET_KEYS = frozenset({MQTT_PASSWORD, WEBDAV_PASSWORD})
 # Keys additionally masked in log output only (stored in clear -- do not move
 # them into _SECRET_KEYS, that would garble existing installs' stored values).
 # Users share logs for support, so keep API keys and phone numbers out of them.
+# Usernames are often e-mail addresses; server/URL stay readable on purpose.
 _LOG_MASKED_KEYS = _SECRET_KEYS | {GEOAPIFY_KEY, SMS_WHITELIST,
-                                   FIXED_LOCATION_WIFI, FIXED_LOCATION_COORDS}
+                                   FIXED_LOCATION_WIFI, FIXED_LOCATION_COORDS,
+                                   WEBDAV_USERNAME, MQTT_USERNAME}
 
 # Defaults applied when a key is missing.
 DEFAULTS = {

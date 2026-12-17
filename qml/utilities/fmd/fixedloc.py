@@ -24,12 +24,21 @@ ACCURACY_M = 1.0
 SPEED = 0.0
 
 
+def parse_ssids(value):
+    """Comma-separated SSID list -> list of names (stripped, empties dropped).
+    A single SSID without a comma stays a one-element list, so installs from
+    before the list support keep working unchanged."""
+    return [s.strip() for s in (value or "").split(",") if s.strip()]
+
+
 def configured(warn=True):
-    """(ssid, (lat, lon)) when both settings are filled and valid, else None.
-    warn=False for periodic callers, so bad input does not flood the log."""
-    ssid = (settings.get(settings.FIXED_LOCATION_WIFI) or "").strip()
+    """(ssids, (lat, lon)) when both settings are filled and valid, else None.
+    `ssids` is a non-empty list (several names cover e.g. a separate 5 GHz
+    SSID). warn=False for periodic callers, so bad input does not flood the
+    log."""
+    ssids = parse_ssids(settings.get(settings.FIXED_LOCATION_WIFI))
     coords = (settings.get(settings.FIXED_LOCATION_COORDS) or "").strip()
-    if not ssid or not coords:
+    if not ssids or not coords:
         return None
     try:
         lat, lon = [float(p.strip()) for p in coords.split(",")]
@@ -42,18 +51,37 @@ def configured(warn=True):
         if warn:
             log.warning("fixed location coordinates out of range; using GPS")
         return None
-    return ssid, (lat, lon)
+    return ssids, (lat, lon)
 
 
 def match(connected_ssids):
     """(lat, lon) to use instead of a GPS fix, or None.
 
     `connected_ssids` is a callable returning the currently connected WiFi
-    names; it is only called when the feature is configured."""
+    names; it is only called when the feature is configured. Matches when any
+    connected SSID is one of the configured ones (exact comparison)."""
     conf = configured()
     if conf is None:
         return None
-    ssid, coords = conf
-    if ssid not in connected_ssids():
+    ssids, coords = conf
+    if not set(ssids).intersection(connected_ssids()):
         return None
     return coords
+
+
+def near_miss(connected, ssids):
+    """Hint why no connected SSID matched, without revealing any name (logs
+    are shared for support). None when nothing looks close."""
+    def norm(s):
+        return "".join(s.split()).casefold()
+    for c in connected:
+        for s in ssids:
+            if norm(c) == norm(s):
+                return "a connected SSID differs from a configured one only " \
+                       "by case/whitespace"
+    for c in connected:
+        for s in ssids:
+            if c.startswith(s) or s.startswith(c):
+                return "a connected SSID and a configured one share a " \
+                       "prefix (separate band SSID like -5G?)"
+    return None

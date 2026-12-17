@@ -100,6 +100,17 @@ def read_battery_level():
     return None
 
 
+def _status(geo):
+    """Provider status name ("acquiring", ...) for log messages; "?" when the
+    provider does not answer."""
+    try:
+        # Short timeout: a hung provider must not add 25s to every cycle.
+        return STATUS.get(int(geo.GetStatus(timeout=5)), "unknown")
+    except Exception as exc:
+        log.debug("GetStatus: %s", exc)
+        return "?"
+
+
 def _drive_until_fix(context, best, min_accuracy, timeout, should_abort=None):
     # Drive a PRIVATE main context (not MainLoop.run()) so this works off the main
     # thread. In the UI process the Qt/Silica event loop owns the process-default
@@ -129,6 +140,7 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
                    (checked between loop iterations, so within ~2s).
     """
     own_bus = bus is None
+    match = None
     # Own a PRIVATE main context and make it this thread's default BEFORE the bus
     # connection is created, so the dbus watches and our poll sources bind to it
     # rather than to the process-default context (owned by Qt on the UI thread).
@@ -137,7 +149,8 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
     try:
         mainloop = dbus.mainloop.glib.DBusGMainLoop()
         try:
-            bus = bus or make_session_bus(mainloop=mainloop)
+            if own_bus:
+                bus = make_session_bus(mainloop=mainloop)
             obj = bus.get_object(PROVIDER_NAME, PROVIDER_PATH)
         except Exception as exc:
             return FixResult(False, None, None, None, None, None, None, None,
@@ -149,6 +162,11 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
             geo.AddReference()
         except Exception as exc:
             log.warning("AddReference failed: %s", exc)
+        start_status = _status(geo)
+        if start_status in ("error", "unavailable"):
+            log.warning("provider status after AddReference: %s", start_status)
+        else:
+            log.debug("provider status after AddReference: %s", start_status)
 
         best = {"r": None}
 
@@ -172,7 +190,7 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
                                   float(alt) if fields & F_ALT else None,
                                   acc_h, speed, iso_utc(t), iso_local(t), None)
 
-        bus.add_signal_receiver(
+        match = bus.add_signal_receiver(
             lambda fields, ts, lat, lon, alt, acc: consider(fields, lat, lon, alt, acc),
             dbus_interface=IFACE_POSITION, signal_name="PositionChanged")
 
@@ -202,6 +220,8 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
         finally:
             for src in sources:
                 src.destroy()
+            # Ask while our reference still holds the provider up.
+            status = _status(geo) if best["r"] is None else None
             try:
                 geo.RemoveReference()
             except Exception:
@@ -212,8 +232,22 @@ def get_fix(timeout=120.0, min_accuracy=None, bus=None, should_abort=None):
             log.info("fix: lat=%.6f lon=%.6f acc=%sm", r.lat, r.lon, r.accuracy_h)
             return r
         return FixResult(False, None, None, None, None, None, None, None,
-                         "no fix within %ss" % timeout)
+                         "no fix within %ss (provider status: %s)"
+                         % (timeout, status))
     finally:
+        # Each call opens a PRIVATE session-bus connection: without closing
+        # it (and dropping the signal match) every cycle leaked one
+        # connection + FD on the session bus. A caller's bus stays open.
+        if match is not None:
+            try:
+                match.remove()
+            except Exception:
+                pass
+        if own_bus and bus is not None:
+            try:
+                bus.close()
+            except Exception:
+                pass
         context.pop_thread_default()
 
 

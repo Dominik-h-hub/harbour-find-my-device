@@ -793,8 +793,8 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="437"/>
-        <source>WiFi SSID, e.g. MyHomeNetwork</source>
-        <translation>WiFi SSID, esim. Kotiverkko</translation>
+        <source>WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G</source>
+        <translation type="unfinished">WiFi SSID, esim. Kotiverkko</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="404"/>

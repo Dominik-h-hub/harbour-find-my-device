@@ -78,6 +78,7 @@ under `/usr/share/harbour-find-my-device-daemon/`.
 - Periodically obtains a GPS fix (via geoclue on the D-Bus session), stores it in the SQLite DB and - if MQTT is enabled - publishes it retained to `fmd/<device-id>`.
 - The poll interval is the "GPS query interval (minutes)" from the settings; while the background switch is off the daemon idles and the running GUI app polls instead via QtPositioning (positions keep being published until you close the app).
 - Optionally switches the system location services on before a fix ("Auto-enable location when needed" setting, opt-in) - this goes through the privileged action processor. Location that is on in a network-only mode (`gps\enabled=false`) is treated like off here, because without a connection it gives no fix; GPS positioning is switched on with it.
+- Fix wait: 90 s, extended to 180 s right after auto-enabling location and after 2 failed cycles in a row (cold start without A-GPS).
 - Optionally switches mobile data on for the MQTT push only and off again right after ("Auto-enable mobile data when needed", opt-in; see [Mobile data](#mobile-data-auto-enable)).
 - While connected to the "GPS at Home" WiFi it stores and publishes the configured coordinates instead of a fix (see [GPS at Home](#gps-at-home-fixed-coordinates)).
 
@@ -138,8 +139,9 @@ failed uploads - those run every 5 min even without WLAN when opted in):
 ### GPS at Home (fixed coordinates)
 
 `fmd/fixedloc.py` (shared) + `fixed_location.py` (daemon side). When both
-settings (WiFi SSID + `lat, lon`) are filled and valid and the phone is
-connected to that WiFi, every location path uses these coordinates instead of
+settings (WiFi SSID(s) + `lat, lon`) are filled and valid and the phone is
+connected to one of those WiFi networks (comma-separated list, exact match per
+name), every location path uses these coordinates instead of
 querying GPS: the GPS command, the periodic GPS daemon cycle and the app's
 foreground poll / manual refresh. No location auto-enable happens in that
 case. The stored fix gets accuracy 1 m and speed 0.
@@ -147,7 +149,9 @@ case. The stored fix gets accuracy 1 m and speed 0.
 Only the unsandboxed daemons may ask ConnMan for the connected WiFi services.
 The command daemon therefore mirrors the connected SSIDs into the runtime
 table (only while the feature is configured, written only on a change), and
-the GUI reads them from there. SSIDs are not written to the logs.
+the GUI reads them from there. SSIDs are not written to the INFO log; on a
+mismatch a name-free hint (e.g. "share a prefix" for a `-5G` SSID) is logged,
+and the names themselves only with `FMD_LOG_LEVEL=DEBUG`.
 
 ### Privileged action processor - `harbour-find-my-device-priv.service`
 

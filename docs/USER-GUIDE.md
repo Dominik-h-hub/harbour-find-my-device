@@ -125,7 +125,7 @@ If the background service package is not installed, this section shows an "Insta
 
 If both fields are filled and the phone is connected to this WiFi network, the given coordinates are sent instead of querying GPS. This applies to the periodic updates, the app's own position updates and the MQTT/SMS GPS command. In every other case the normal GPS flow runs.
 
-- WiFi SSID: The name of your WiFi network, e.g. `MyHomeNetwork` (case-sensitive).
+- WiFi SSID(s): The name of your WiFi network, e.g. `MyHomeNetwork` (case-sensitive). Several names can be entered comma-separated, e.g. `MyHome, MyHome-5G` when your router uses a separate SSID for 5 GHz.
 - GPS coordinates to push: Latitude and longitude separated by a comma, e.g. `52.520008, 13.404954`. Invalid or out-of-range values are ignored, and GPS is used instead.
 
 Note: The app can only see the connected WiFi network through the background service, so the background service must be installed.

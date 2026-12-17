@@ -48,17 +48,28 @@ def get():
         return seen["names"]
 
     fixed = fixedloc.match(names)
-    # Log the decision on a change only (SSIDs stay out of the log).
+    # Log the decision on a change only. SSIDs stay out of the INFO log (users
+    # share logs for support, and an SSID can reveal the home address); a
+    # name-free hint points at the usual mistakes, DEBUG shows the names.
+    detail = None
     if fixed is not None:
         decision = "match"
     elif "names" not in seen:
         decision = "not configured"
     else:
-        decision = "configured WiFi not connected (%d WiFi connected)" % len(
-            seen["names"])
+        conf = fixedloc.configured(warn=False)
+        ssids = conf[0] if conf else []
+        decision = ("configured WiFi not connected (%d WiFi connected, "
+                    "%d configured)" % (len(seen["names"]), len(ssids)))
+        hint = fixedloc.near_miss(seen["names"], ssids)
+        if hint:
+            decision += "; near miss: " + hint
+        detail = "connected: %r, configured: %r" % (seen["names"], ssids)
     if decision != _last_decision["value"]:
         _last_decision["value"] = decision
         log.info("GPS at Home: %s", decision)
+        if detail:
+            log.debug("GPS at Home: %s", detail)
     return fixed
 
 
