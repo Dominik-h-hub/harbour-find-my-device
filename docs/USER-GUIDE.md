@@ -151,7 +151,7 @@ Note: The app can only see the connected WiFi network through the background ser
 ### Remote actions
 
 - PIN for remote access (HMAC secret): The PIN of YOUR device — anyone who wants to send remote commands to your device must enter this PIN when adding your device on their phone. It is the basis for the HMAC token generation (see [Technical Infos](TECHNICAL-INFOS.md#command-authentication-hmac-token)).
-- Allow command RING: If enabled, the RING command can be sent to your device remotely. You can choose the ringtone as well (with preview). Note: Preview RING will use current device volume, real RING command will ring at 100% volume (ignoring muted devices).
+- Allow command RING: If enabled, the RING command can be sent to your device remotely. You can choose the ringtone as well (with preview). Note: Preview RING will use current device volume, real RING command will ring at 100% volume (ignoring muted devices). When the ring ends (RING_STOP or after 60 s), the previous profile and ringtone volume are restored, unless you changed them during the ring.
 - Allow command LOCK: If enabled, the LOCK command can be sent to your device remotely.
 - Allow command DELETE (wipe): If enabled, the DELETE command can be sent to your device remotely. User data will be wiped and the device will reboot.
 
