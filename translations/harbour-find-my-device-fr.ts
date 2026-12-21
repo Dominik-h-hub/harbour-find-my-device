@@ -4,48 +4,108 @@
 <context>
     <name>AddDevicePage</name>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="58"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="71"/>
         <source>Edit this device</source>
         <translation>Éditer cet appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="59"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="72"/>
         <source>Edit device</source>
         <translation>Éditer l’appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="59"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="72"/>
         <source>Add device</source>
         <translation>Ajouter un appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="74"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="87"/>
         <source>Device-Id (10 letters/digits)</source>
         <translation>Identifiant de l’appareil (10 lettres/chiffres)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="73"/>
-        <location filename="../qml/pages/AddDevicePage.qml" line="75"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="146"/>
+        <source>Shown commands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
+        <source>GPS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
+        <source>Request the current location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
+        <source>RING</source>
+        <translation type="unfinished">RING</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
+        <source>Let the device ring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
+        <source>LOCK</source>
+        <translation type="unfinished">LOCK</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
+        <source>Lock the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
+        <source>CAMERA</source>
+        <translation type="unfinished">CAMERA</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
+        <source>Take a photo (back and front camera)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
+        <source>DELETE</source>
+        <translation type="unfinished">DELETE</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
+        <source>Wipe the device (long-press menu)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="173"/>
+        <source>Hidden commands only disappear from this app. What the remote device accepts is set in its own settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddDevicePage.qml" line="86"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="88"/>
         <source>Device-Id</source>
         <translation>ID de l’appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="100"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="113"/>
         <source>Device label (shown on the map)</source>
         <translation>Nom d’appareil (visible sur la carte)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="126"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="139"/>
         <source>The PIN must match the remote device&apos;s own PIN. The same MQTT server as configured in Settings is used to reach it.</source>
         <translation>Le code PIN doit correspondre au code PIN de l’appareil distant. Le même serveur MQTT que configuré dans les Options est utilisé port le contacter.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="113"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="126"/>
         <source>PIN for remote access (HMAC secret)</source>
         <translation>Code PIN pour l’accès à distance (secret HMAC)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddDevicePage.qml" line="101"/>
+        <location filename="../qml/pages/AddDevicePage.qml" line="114"/>
         <source>e.g. My Jolla Phone</source>
         <translation>e.g. Mon Jolla Phone 2</translation>
     </message>
@@ -112,163 +172,168 @@
 <context>
     <name>DevicesView</name>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="157"/>
+        <location filename="../qml/pages/DevicesView.qml" line="168"/>
         <source>Commands</source>
         <translation>Commandes</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="23"/>
+        <location filename="../qml/pages/DevicesView.qml" line="25"/>
         <source>Settings</source>
         <translation>Options</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="27"/>
+        <location filename="../qml/pages/DevicesView.qml" line="29"/>
         <source>Add device</source>
         <translation>Ajouter un appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="31"/>
+        <location filename="../qml/pages/DevicesView.qml" line="33"/>
         <source>Refresh</source>
         <translation>Rafruîchir</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="79"/>
+        <location filename="../qml/pages/DevicesView.qml" line="87"/>
         <source>Could not send %1: %2</source>
         <translation>Échec d’envoi %1 : %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="92"/>
+        <location filename="../qml/pages/DevicesView.qml" line="100"/>
         <source>%1 sent</source>
         <translation>%1 envoyé</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="91"/>
+        <location filename="../qml/pages/DevicesView.qml" line="99"/>
         <source>%1 acknowledged</source>
         <translation>%1 accepté</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="94"/>
+        <location filename="../qml/pages/DevicesView.qml" line="102"/>
         <source>%1 failed: wrong PIN</source>
         <translation>%1 rejeté : mauvais code PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="95"/>
+        <location filename="../qml/pages/DevicesView.qml" line="103"/>
         <source>%1 disabled on target</source>
         <translation>%1 désactivé sur la cible</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="98"/>
+        <location filename="../qml/pages/DevicesView.qml" line="106"/>
         <source>%1: %2</source>
         <translation>%1 : %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="131"/>
+        <location filename="../qml/pages/DevicesView.qml" line="139"/>
         <source>(this device)</source>
         <translation>(cet appareil)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="143"/>
+        <location filename="../qml/pages/DevicesView.qml" line="151"/>
         <source>no PIN set</source>
         <translation>aucun code PIN configuré</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="144"/>
+        <location filename="../qml/pages/DevicesView.qml" line="152"/>
         <source>wrong PIN</source>
         <translation>mauvais code PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="145"/>
+        <location filename="../qml/pages/DevicesView.qml" line="153"/>
         <source>no response (check device id)</source>
         <translation>pas de réponse (vérifier l’identifiant de l’appareil)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="142"/>
+        <location filename="../qml/pages/DevicesView.qml" line="150"/>
         <source>Device deleted and not reachable anymore</source>
         <translation>Appareil effacé et maintenant inaccessible</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="90"/>
+        <location filename="../qml/pages/DevicesView.qml" line="98"/>
         <source>DELETE confirmed: device wiped</source>
         <translation>DELETE confirmé : appareil effacé</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="96"/>
+        <location filename="../qml/pages/DevicesView.qml" line="104"/>
         <source>%1: no response</source>
         <translation>%1 : pas de réponse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="146"/>
+        <location filename="../qml/pages/DevicesView.qml" line="154"/>
         <source>no data yet</source>
         <translation>pas encore de données</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="171"/>
+        <location filename="../qml/pages/DevicesView.qml" line="191"/>
+        <source>GPS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="200"/>
         <source>RING</source>
         <translation>RING</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="171"/>
+        <location filename="../qml/pages/DevicesView.qml" line="200"/>
         <source>STOP</source>
         <translation>STOP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="180"/>
+        <location filename="../qml/pages/DevicesView.qml" line="210"/>
         <source>LOCK</source>
         <translation>LOCK</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="187"/>
+        <location filename="../qml/pages/DevicesView.qml" line="217"/>
         <source>CAMERA</source>
         <translation>CAMERA</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="195"/>
-        <source>DELETE</source>
-        <translation>DELETE</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DevicesView.qml" line="225"/>
+        <location filename="../qml/pages/DevicesView.qml" line="245"/>
         <source>Photo (front camera)</source>
         <translation>Photo (camera frontale)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="213"/>
-        <location filename="../qml/pages/DevicesView.qml" line="230"/>
+        <location filename="../qml/pages/DevicesView.qml" line="233"/>
+        <location filename="../qml/pages/DevicesView.qml" line="251"/>
         <source>Edit</source>
         <translation>Édition</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="235"/>
+        <location filename="../qml/pages/DevicesView.qml" line="257"/>
+        <source>Wipe device (DELETE)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="266"/>
         <source>Unpair device</source>
         <translation>Désassocier l’appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="239"/>
+        <location filename="../qml/pages/DevicesView.qml" line="270"/>
         <source>Unpairing</source>
         <translation>Désassociation</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="249"/>
+        <location filename="../qml/pages/DevicesView.qml" line="280"/>
         <source>No devices</source>
         <translation>Pas d’appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="250"/>
+        <location filename="../qml/pages/DevicesView.qml" line="281"/>
         <source>Pull down to add a device</source>
         <translation>Tirer vers le bas pour ajouter un appareil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="140"/>
+        <location filename="../qml/pages/DevicesView.qml" line="148"/>
         <source>Last GPS FIX: %1</source>
         <translation>Dernier positionnement GPS : %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="93"/>
+        <location filename="../qml/pages/DevicesView.qml" line="101"/>
         <source>%1 queued until reconnect</source>
         <translation>%1 en file d’attente jusqu’à reconnexion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="97"/>
+        <location filename="../qml/pages/DevicesView.qml" line="105"/>
         <source>Could not send %1: no connection</source>
         <translation>Impossible d’envoyer %1 : pas de connexion</translation>
     </message>

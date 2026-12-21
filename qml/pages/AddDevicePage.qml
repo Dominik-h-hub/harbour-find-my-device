@@ -11,6 +11,17 @@ Dialog {
     property bool isOwn: false           // editing this device: id read-only, no PIN
     property string deviceId: ""
     property string deviceLabel: ""
+    property string hiddenCommands: ""   // CSV of commands hidden on the Devices tab
+
+    // CSV of the commands whose switch is off.
+    function collectHidden() {
+        var out = [];
+        for (var i = 0; i < commandRepeater.count; i++) {
+            var sw = commandRepeater.itemAt(i);
+            if (sw && !sw.checked) out.push(sw.cmd);
+        }
+        return out.join(",");
+    }
 
     // The own device's id is fixed (only the label is editable); for remote
     // devices the id is editable and must be valid to accept.
@@ -36,11 +47,13 @@ Dialog {
             b.ownLabel = newLabel;
         } else if (editMode) {
             Bridge.call("update_device",
-                [dialog.deviceId, labelField.text, pinField.text, idField.text],
+                [dialog.deviceId, labelField.text, pinField.text, idField.text,
+                 dialog.collectHidden()],
                 function () {});
         } else {
             Bridge.call("add_device",
-                [idField.text, labelField.text, pinField.text], function (res) {
+                [idField.text, labelField.text, pinField.text,
+                 dialog.collectHidden()], function (res) {
                 });
         }
     }
@@ -126,6 +139,42 @@ Dialog {
                 text: qsTr("The PIN must match the remote device's own PIN. The same "
                          + "MQTT server as configured in Settings is used to reach it.")
             }
+
+            // --- commands shown on the Devices tab ------------------------
+            SectionHeader {
+                visible: !dialog.isOwn
+                text: qsTr("Shown commands")
+            }
+
+            Repeater {
+                id: commandRepeater
+                model: dialog.isOwn ? [] : [
+                    { cmd: "GPS",    name: qsTr("GPS"),    desc: qsTr("Request the current location") },
+                    { cmd: "RING",   name: qsTr("RING"),   desc: qsTr("Let the device ring") },
+                    { cmd: "LOCK",   name: qsTr("LOCK"),   desc: qsTr("Lock the screen") },
+                    { cmd: "CAMERA", name: qsTr("CAMERA"), desc: qsTr("Take a photo (back and front camera)") },
+                    { cmd: "DELETE", name: qsTr("DELETE"), desc: qsTr("Wipe the device (long-press menu)") }
+                ]
+                TextSwitch {
+                    property string cmd: modelData.cmd
+                    text: modelData.name
+                    description: modelData.desc
+                    checked: ("," + dialog.hiddenCommands + ",").indexOf("," + modelData.cmd + ",") < 0
+                }
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: !dialog.isOwn
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Hidden commands only disappear from this app. What the "
+                         + "remote device accepts is set in its own settings.")
+            }
+
+            Item { width: 1; height: Theme.paddingLarge }
         }
     }
 }

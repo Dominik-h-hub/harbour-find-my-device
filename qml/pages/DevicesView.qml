@@ -4,7 +4,9 @@ import "../components"
 
 // Devices tab: lists all devices with their remote-action buttons. The own
 // device exposes only RING (and cannot be edited/removed). Remote devices expose
-// LOCK / RING / CAMERA / DELETE plus edit & unpair via the long-press menu.
+// GPS / RING / LOCK / CAMERA as buttons; front photo, edit, DELETE and unpair
+// live in the long-press menu. Commands hidden per device (Edit device page)
+// are left out of both.
 SilicaListView {
     id: list
     anchors.fill: parent
@@ -53,6 +55,7 @@ SilicaListView {
                     actionsEnabled: d.actions_enabled ? 1 : 0,
                     cameraEnabled: d.camera_enabled ? 1 : 0,
                     ringEnabled: d.ring_enabled ? 1 : 0,
+                    hiddenCommands: d.hidden_commands || "",
                     lastTime: fix ? (fix.timestamp_local || fix.timestamp_utc || "") : "",
                     battery: (fix && fix.battery_level !== null && fix.battery_level !== undefined)
                              ? fix.battery_level : -1
@@ -66,6 +69,11 @@ SilicaListView {
         if (!iso || iso.length < 16)
             return iso || "";
         return iso.substr(0, 10) + " " + iso.substr(11, 5);
+    }
+
+    // True when the user hid `cmd` for this device (CSV from the backend).
+    function isHidden(hiddenCsv, cmd) {
+        return hiddenCsv !== "" && hiddenCsv.split(",").indexOf(cmd) >= 0;
     }
 
     function sendCommand(deviceId, cmd, arg) {
@@ -153,22 +161,43 @@ SilicaListView {
                 }
 
                 // --- action buttons --------------------------------------
+                // Hidden commands are removed (not greyed: grey means "not
+                // available right now"); the visible ones share the width.
                 Label {
+                    visible: buttonRow.visibleCount > 0
                     text: qsTr("Commands")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.highlightColor
                 }
 
                 Row {
+                    id: buttonRow
                     width: parent.width
                     spacing: Theme.paddingSmall
-                    property real btnWidth: (width - spacing * 3) / 4
+                    visible: visibleCount > 0
+                    property bool showGps: isOwn === 0 && !list.isHidden(hiddenCommands, "GPS")
+                    // STOP stays reachable while ringing even if RING is hidden.
+                    property bool showRing: ringing === 1 || !list.isHidden(hiddenCommands, "RING")
+                    property bool showLock: isOwn === 0 && !list.isHidden(hiddenCommands, "LOCK")
+                    property bool showCamera: isOwn === 0 && !list.isHidden(hiddenCommands, "CAMERA")
+                    property int visibleCount: (showGps ? 1 : 0) + (showRing ? 1 : 0)
+                                               + (showLock ? 1 : 0) + (showCamera ? 1 : 0)
+                    property int slots: Math.max(visibleCount, 1)
+                    property real btnWidth: (width - spacing * (slots - 1)) / slots
 
+                    CommandButton {
+                        width: parent.btnWidth
+                        text: qsTr("GPS")
+                        visible: buttonRow.showGps
+                        btnEnabled: actionsEnabled === 1
+                        onActivated: list.sendCommand(deviceId, "GPS", "")
+                    }
                     CommandButton {
                         width: parent.btnWidth
                         // While ringing the button becomes a red STOP that sends
                         // STOP_RING; otherwise it starts a RING.
                         text: ringing === 1 ? qsTr("STOP") : qsTr("RING")
+                        visible: buttonRow.showRing
                         active: ringing === 1
                         btnEnabled: ringEnabled === 1
                         onActivated: ringing === 1
@@ -178,27 +207,17 @@ SilicaListView {
                     CommandButton {
                         width: parent.btnWidth
                         text: qsTr("LOCK")
-                        visible: isOwn === 0
+                        visible: buttonRow.showLock
                         btnEnabled: actionsEnabled === 1
                         onActivated: list.sendCommand(deviceId, "LOCK", "")
                     }
                     CommandButton {
                         width: parent.btnWidth
                         text: qsTr("CAMERA")
-                        visible: isOwn === 0
+                        visible: buttonRow.showCamera
                         btnEnabled: actionsEnabled === 1
                         // Default to the back camera; front is in the long-press menu.
                         onActivated: list.sendCommand(deviceId, "CAMERA", "back")
-                    }
-                    CommandButton {
-                        width: parent.btnWidth
-                        text: qsTr("DELETE")
-                        visible: isOwn === 0
-                        btnEnabled: actionsEnabled === 1
-                        // Confirm on a dedicated page before sending.
-                        onActivated: pageStack.push(
-                            Qt.resolvedUrl("ConfirmDeletePage.qml"),
-                            { deviceId: deviceId, deviceLabel: label })
                     }
                 }
             }
@@ -223,13 +242,24 @@ SilicaListView {
             ContextMenu {
                 MenuItem {
                     text: qsTr("Photo (front camera)")
+                    visible: !list.isHidden(hiddenCommands, "CAMERA")
                     enabled: actionsEnabled === 1
                     onClicked: list.sendCommand(deviceId, "CAMERA", "front")
                 }
                 MenuItem {
                     text: qsTr("Edit")
                     onClicked: pageStack.push(Qt.resolvedUrl("AddDevicePage.qml"),
-                        { editMode: true, deviceId: deviceId, deviceLabel: label })
+                        { editMode: true, deviceId: deviceId, deviceLabel: label,
+                          hiddenCommands: hiddenCommands })
+                }
+                MenuItem {
+                    text: qsTr("Wipe device (DELETE)")
+                    visible: !list.isHidden(hiddenCommands, "DELETE")
+                    enabled: actionsEnabled === 1
+                    // Confirm on a dedicated page before sending.
+                    onClicked: pageStack.push(
+                        Qt.resolvedUrl("ConfirmDeletePage.qml"),
+                        { deviceId: deviceId, deviceLabel: label })
                 }
                 MenuItem {
                     text: qsTr("Unpair device")

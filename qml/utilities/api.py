@@ -349,13 +349,16 @@ def list_devices():
             "actions_enabled": actions_enabled,
             "camera_enabled": actions_enabled and webdav_ok and dev["is_own"] == 0,
             "ring_enabled": actions_enabled,
+            # Commands the user hid for this device (Edit device page).
+            "hidden_commands": ",".join(dev.get("hidden_commands") or []),
             "last_fix": fix,
         })
     return result
 
 
-def add_device(device_id, label, pin):
-    ok, err = devices.add_remote(device_id, label, pin)
+def add_device(device_id, label, pin, hidden_commands=None):
+    ok, err = devices.add_remote(device_id, label, pin,
+                                 hidden_commands=hidden_commands)
     if ok:
         _log_ui("device added: %s" % device_id)
         _restart_ui_mqtt()
@@ -369,10 +372,12 @@ def get_device_pin(device_id):
     return devices.get_pin(device_id) or ""
 
 
-def update_device(device_id, label, pin, new_device_id=None):
+def update_device(device_id, label, pin, new_device_id=None,
+                  hidden_commands=None):
     """Update a remote device. `device_id` is the CURRENT id (lookup key);
     `new_device_id` (optional) renames it -- used by the edit form to correct a
-    wrong id. Empty pin string means "leave the PIN unchanged".
+    wrong id. Empty pin string means "leave the PIN unchanged". `hidden_commands`
+    (list/CSV, optional) sets the commands hidden on the Devices tab.
     """
     new_id = (new_device_id or "").strip()
     renamed = bool(new_id and new_id != device_id)
@@ -386,7 +391,8 @@ def update_device(device_id, label, pin, new_device_id=None):
         device_id = new_id
 
     pin_arg = pin if pin else None
-    ok, err = devices.update_device(device_id, label=label, pin=pin_arg)
+    ok, err = devices.update_device(device_id, label=label, pin=pin_arg,
+                                    hidden_commands=hidden_commands)
     if ok:
         # Editing is the recovery action for a wrong id/PIN (or a re-set-up
         # device after a wipe): clear any previous auth_failed / timeout /

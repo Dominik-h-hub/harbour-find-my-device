@@ -16,6 +16,7 @@
 - ADDED: Provider status in "no GPS fix" log messages.
 - CHANGED: MQTT and WebDAV usernames are masked in the log.
 - ADDED: RING restores the previous profile and ringtone volume when it ends.
+- ADDED: GPS button on device tiles, commands can be hidden per device.
 
 * Sat Oct 31 2026 Dominik Heidinger <dominikh@atomicmail.io> 2.2-2
 - CHANGED: Moved tab bar from main page to bottom due to jolla phone notch.
