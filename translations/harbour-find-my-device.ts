@@ -262,63 +262,63 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="191"/>
+        <location filename="../qml/pages/DevicesView.qml" line="190"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="200"/>
+        <location filename="../qml/pages/DevicesView.qml" line="199"/>
         <source>RING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="200"/>
+        <location filename="../qml/pages/DevicesView.qml" line="199"/>
         <source>STOP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="210"/>
+        <location filename="../qml/pages/DevicesView.qml" line="209"/>
         <source>LOCK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="217"/>
+        <location filename="../qml/pages/DevicesView.qml" line="216"/>
         <source>CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="245"/>
+        <location filename="../qml/pages/DevicesView.qml" line="244"/>
         <source>Photo (front camera)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="233"/>
-        <location filename="../qml/pages/DevicesView.qml" line="251"/>
+        <location filename="../qml/pages/DevicesView.qml" line="232"/>
+        <location filename="../qml/pages/DevicesView.qml" line="250"/>
         <source>Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="257"/>
+        <location filename="../qml/pages/DevicesView.qml" line="256"/>
         <source>Wipe device (DELETE)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="266"/>
+        <location filename="../qml/pages/DevicesView.qml" line="265"/>
         <source>Unpair device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="270"/>
+        <location filename="../qml/pages/DevicesView.qml" line="269"/>
         <source>Unpairing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="280"/>
+        <location filename="../qml/pages/DevicesView.qml" line="279"/>
         <source>No devices</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="281"/>
+        <location filename="../qml/pages/DevicesView.qml" line="280"/>
         <source>Pull down to add a device</source>
         <translation type="unfinished"></translation>
     </message>

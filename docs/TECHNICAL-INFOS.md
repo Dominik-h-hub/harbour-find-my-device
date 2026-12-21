@@ -272,6 +272,18 @@ switches on the segment count of the topic and ignores everything it does not
 recognise; treating an unknown payload as a location would store a fix with
 empty `lat`/`lon`.
 
+**How the app subscribes.** The app's UI listener subscribes one
+`fmd/<id>` and one `fmd/<id>/cmd/ack` per paired device, plus its own
+`/cmd/ack`. Some brokers cap the number of subscriptions per client and refuse
+the rest. On the first refusal the app switches to the two
+wildcards `fmd/+` and `fmd/+/cmd/ack` and reconnects with a fresh session.
+`+` is exactly one level, so these never match `/cmd` or `/hc`. Messages from
+ids that are malformed or not paired are dropped before they are parsed. If
+the broker refuses the wildcards too (ACL), the app goes back to single
+subscriptions. The mode is stored per broker (`ui_mqtt_sub_mode` in
+the runtime table), and a different broker starts with single subscriptions
+again.
+
 Location payload example:
 
 ```json

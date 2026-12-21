@@ -17,6 +17,7 @@
 - CHANGED: MQTT and WebDAV usernames are masked in the log.
 - ADDED: RING restores the previous profile and ringtone volume when it ends.
 - ADDED: GPS button on device tiles, commands can be hidden per device.
+- FIX: App switches to wildcard MQTT subscriptions when the broker limits subscriptions per client.
 
 * Sat Oct 31 2026 Dominik Heidinger <dominikh@atomicmail.io> 2.2-2
 - CHANGED: Moved tab bar from main page to bottom due to jolla phone notch.

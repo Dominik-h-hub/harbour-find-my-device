@@ -40,6 +40,23 @@ _OSM_CONTACT = "dominikh@atomicmail.io"
 
 _ui_mqtt = None
 _ui_lock = threading.Lock()
+
+# UI listener subscription mode, persisted per broker in the runtime table:
+#   single         one subscription per device (default, as before)
+#   wildcard       fmd/+ and fmd/+/cmd/ack -- after the broker refused a single
+#                  subscription (cap on subscriptions per client)
+#   single_forced  the broker refused the wildcards too (ACL): stay on single
+#                  subscriptions for good, never worse than before
+_SUB_MODE_KEY = "ui_mqtt_sub_mode"
+_SUB_SINGLE, _SUB_WILDCARD, _SUB_SINGLE_FORCED = "single", "wildcard", "single_forced"
+_sub_mode = _SUB_SINGLE
+_sub_broker = ""
+_sub_mode_lock = threading.Lock()
+# Ids the UI listener accepts messages from; rebuilt on every listener start
+# (device add/edit/remove and settings saves restart it). Replaced atomically,
+# read without a lock from the paho thread.
+_known_remote_ids = frozenset()
+_known_own_id = None
 # Newest own-device fix that could not be published because the UI client was
 # offline at tick time; flushed on the next (re)connect. Guarded by _ui_lock.
 _pending_location = None
@@ -1298,6 +1315,20 @@ def _start_ui_mqtt():
     if old is not None:
         old.close()  # retire for good; see teardown branch above
 
+    global _known_remote_ids, _known_own_id, _sub_mode, _sub_broker
+    remote_ids = [d["device_id"] for d in devices.list_devices() if d["is_own"] != 1]
+    _known_remote_ids = frozenset(remote_ids)
+    _known_own_id = own_id
+    with _sub_mode_lock:
+        broker = "%s:%s" % (server, port)
+        # Read the stored mode only for a new broker (or at app start); for the
+        # same broker the in-memory mode wins, so a failed runtime write can
+        # never bounce the listener back into the mode the broker just refused.
+        if broker != _sub_broker:
+            _sub_broker = broker
+            _sub_mode = _load_sub_mode(broker)
+        mode = _sub_mode
+
     client = mqtt_client.FmdMqttClient(
         server, port, tls,
         settings.get(settings.MQTT_USERNAME),
@@ -1305,23 +1336,87 @@ def _start_ui_mqtt():
         mqtt_client.client_id(own_id, mqtt_client.ROLE_UI),
         on_location=_on_remote_location,
         on_ack=_on_remote_ack,
-        on_connected=_on_ui_connected)
+        on_connected=_on_ui_connected,
+        on_subscribe_refused=_on_ui_subscribe_refused,
+        accept_device=_ui_accept_device)
     # Published before connect(): on_connected can fire while we are still
     # subscribing below, and its flush must find this client, not the retired one.
     with _ui_lock:
         _ui_mqtt = client
     if client.connect():
-        # Listen to every remote device's location + ack topics.
-        for dev in devices.list_devices():
-            if dev["is_own"] == 1:
-                continue
-            client.subscribe_location(dev["device_id"])
-            client.subscribe_ack(dev["device_id"])
-        # Also listen to the own ack topic: the command daemon acks here when it
-        # executes a locally-triggered command (e.g. a RING sent from another
-        # device), which lets us refresh the own-device row's STOP button.
-        client.subscribe_ack(own_id)
-        log.info("UI MQTT listener started")
+        if mode == _SUB_WILDCARD:
+            # Two subscriptions cover every device incl. the own ack topic;
+            # _ui_accept_device drops whatever is not ours.
+            client.subscribe_all_locations()
+            client.subscribe_all_acks()
+        else:
+            # Listen to every remote device's location + ack topics.
+            for device_id in remote_ids:
+                client.subscribe_location(device_id)
+                client.subscribe_ack(device_id)
+            # Also listen to the own ack topic: the command daemon acks here when
+            # it executes a locally-triggered command (e.g. a RING sent from
+            # another device), which lets us refresh the own-device row's STOP
+            # button.
+            client.subscribe_ack(own_id)
+        log.info("UI MQTT listener started (%s subscriptions)", mode)
+
+
+def _load_sub_mode(broker):
+    """Stored subscription mode for this broker; single for any other broker
+    (a new broker may have neither the cap nor the ACL of the old one)."""
+    try:
+        stored = runtime.get(_SUB_MODE_KEY) or ""
+    except Exception as exc:
+        log.warning("could not read subscription mode: %s", exc)
+        return _SUB_SINGLE
+    mode, _, stored_broker = stored.partition("|")
+    if stored_broker == broker and mode in (_SUB_WILDCARD, _SUB_SINGLE_FORCED):
+        return mode
+    return _SUB_SINGLE
+
+
+def _ui_accept_device(device_id, kind):
+    """Filter for the UI listener (paho thread): only paired remote devices,
+    plus the own ack topic. Everything else -- malformed ids, unknown devices,
+    the own location echo -- is dropped. Essential with wildcard subscriptions."""
+    if not devices.is_valid_id(device_id):
+        return False
+    if kind == "loc":
+        return device_id in _known_remote_ids
+    if kind == "ack":
+        return device_id in _known_remote_ids or device_id == _known_own_id
+    return False
+
+
+def _on_ui_subscribe_refused(topic):
+    """The broker refused a UI subscription (paho thread). A refused single
+    topic means a cap on subscriptions per client -> switch to the two
+    wildcards. Refused wildcards mean an ACL -> back to single subscriptions
+    for good. Each switch restarts the listener with a fresh session, so the
+    old subscriptions never count against the cap of the new ones."""
+    global _sub_mode
+    is_wildcard = topic in mqtt_client.WILDCARD_TOPICS
+    with _sub_mode_lock:
+        if _sub_mode == _SUB_SINGLE and not is_wildcard:
+            new_mode = _SUB_WILDCARD
+        elif _sub_mode == _SUB_WILDCARD and is_wildcard:
+            new_mode = _SUB_SINGLE_FORCED
+        else:
+            return  # already switched (rest of the same SUBACK burst) / forced
+        _sub_mode = new_mode
+        broker = _sub_broker
+    try:
+        runtime.set(_SUB_MODE_KEY, "%s|%s" % (new_mode, broker))
+    except Exception as exc:
+        log.warning("could not store subscription mode: %s", exc)
+    if new_mode == _SUB_WILDCARD:
+        _log_ui("broker refused a subscription (limit per client?); "
+                "switching to wildcard subscriptions")
+    else:
+        _log_ui("broker refused wildcard subscriptions; using single "
+                "subscriptions (devices beyond the broker limit stay silent)")
+    _restart_ui_mqtt()
 
 
 def _on_ui_connected():

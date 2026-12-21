@@ -262,53 +262,53 @@
         <translation>noch keine Daten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="200"/>
+        <location filename="../qml/pages/DevicesView.qml" line="199"/>
         <source>STOP</source>
         <translation>STOP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="245"/>
+        <location filename="../qml/pages/DevicesView.qml" line="244"/>
         <source>Photo (front camera)</source>
         <translation>Foto (Frontkamera)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="233"/>
-        <location filename="../qml/pages/DevicesView.qml" line="251"/>
+        <location filename="../qml/pages/DevicesView.qml" line="232"/>
+        <location filename="../qml/pages/DevicesView.qml" line="250"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="266"/>
+        <location filename="../qml/pages/DevicesView.qml" line="265"/>
         <source>Unpair device</source>
         <translation>Gerät entkoppeln</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="270"/>
+        <location filename="../qml/pages/DevicesView.qml" line="269"/>
         <source>Unpairing</source>
         <translation>Entkoppeln</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="280"/>
+        <location filename="../qml/pages/DevicesView.qml" line="279"/>
         <source>No devices</source>
         <translation>Keine Geräte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="281"/>
+        <location filename="../qml/pages/DevicesView.qml" line="280"/>
         <source>Pull down to add a device</source>
         <translation>Nach unten ziehen, um ein Gerät hinzuzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="200"/>
+        <location filename="../qml/pages/DevicesView.qml" line="199"/>
         <source>RING</source>
         <translation>RING</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="210"/>
+        <location filename="../qml/pages/DevicesView.qml" line="209"/>
         <source>LOCK</source>
         <translation>LOCK</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="217"/>
+        <location filename="../qml/pages/DevicesView.qml" line="216"/>
         <source>CAMERA</source>
         <translation>CAMERA</translation>
     </message>
@@ -328,12 +328,12 @@
         <translation>Konnte %1 nicht senden: keine Verbindung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="191"/>
+        <location filename="../qml/pages/DevicesView.qml" line="190"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="257"/>
+        <location filename="../qml/pages/DevicesView.qml" line="256"/>
         <source>Wipe device (DELETE)</source>
         <translation>Gerät löschen (DELETE)</translation>
     </message>
