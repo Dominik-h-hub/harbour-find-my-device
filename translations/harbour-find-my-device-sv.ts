@@ -26,62 +26,62 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="146"/>
         <source>Shown commands</source>
-        <translation type="unfinished"></translation>
+        <translation>Visade kommandon</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>Request the current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Begär nuvarande plats</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
         <source>RING</source>
-        <translation type="unfinished">RING</translation>
+        <translation>RING</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
         <source>Let the device ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Låt enheten ringa</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
         <source>LOCK</source>
-        <translation type="unfinished">LÅS</translation>
+        <translation>LÅS</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
         <source>Lock the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Lås skärmen</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
         <source>CAMERA</source>
-        <translation type="unfinished">KAMERA</translation>
+        <translation>KAMERA</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
         <source>Take a photo (back and front camera)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta ett foto (bakre och främre kamera)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>DELETE</source>
-        <translation type="unfinished">TA BORT</translation>
+        <translation>TA BORT</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>Wipe the device (long-press menu)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rensa enheten (långtryck på menyn)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="173"/>
         <source>Hidden commands only disappear from this app. What the remote device accepts is set in its own settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dolda kommandon försvinner endast från den här appen. Vad den fjärrstyrda enheten accepterar styrs av dess egna inställningar.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="86"/>
@@ -264,7 +264,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="190"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="199"/>
@@ -300,7 +300,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="256"/>
         <source>Wipe device (DELETE)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rensa enhet (RADERA)</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="265"/>
@@ -859,7 +859,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="437"/>
         <source>WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G</source>
-        <translation type="unfinished">WiFi SSID, t.ex. MittHemNätverk</translation>
+        <translation>WiFi SSID(er), kommaseparerade, t.ex. Mitthem, Mitthem-5G</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="404"/>
