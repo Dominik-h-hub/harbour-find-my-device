@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS devices (
                               ('ok', 'auth_failed', 'disabled') OR Last_Auth_Result IS NULL),
     Deleted           INTEGER NOT NULL DEFAULT 0 CHECK (Deleted IN (0, 1)),
     Last_Ack_Utc      TEXT,
+    Hidden_Commands   TEXT,
     Created_Utc       TEXT    NOT NULL,
     Updated_Utc       TEXT
 );
@@ -98,6 +99,14 @@ def _migrate(conn):
             conn.execute("ALTER TABLE devices ADD COLUMN Deleted INTEGER "
                          "NOT NULL DEFAULT 0 CHECK (Deleted IN (0, 1))")
             log.info("migrated devices table: added Deleted column")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column" not in str(exc).lower():
+                raise
+    if "Hidden_Commands" not in cols:
+        # Commands the user hid on the Devices tab for this device (CSV).
+        try:
+            conn.execute("ALTER TABLE devices ADD COLUMN Hidden_Commands TEXT")
+            log.info("migrated devices table: added Hidden_Commands column")
         except sqlite3.OperationalError as exc:
             if "duplicate column" not in str(exc).lower():
                 raise

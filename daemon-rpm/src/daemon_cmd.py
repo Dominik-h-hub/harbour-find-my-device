@@ -1167,6 +1167,12 @@ def main():
     # window; undo what such a session left switched on.
     import mobiledata_control
     mobiledata_control.recover_interrupted()
+    # Same for a ring cut short by a stop/crash: volume back to the old level.
+    try:
+        import ring_control
+        ring_control.recover_volume()
+    except Exception:
+        log.exception("could not recover the ring volume")
 
     while not _stop.is_set():
         try:

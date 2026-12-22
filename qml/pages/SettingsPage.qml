@@ -434,7 +434,7 @@ Dialog {
                 TextField {
                     id: fixedWifiField
                     width: parent.width
-                    label: qsTr("WiFi SSID, e.g. MyHomeNetwork")
+                    label: qsTr("WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G")
                     inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 }
                 TextField {

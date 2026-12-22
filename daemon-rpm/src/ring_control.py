@@ -4,13 +4,16 @@
 
 The ring plays the user-selected ringtone file on a loop via GStreamer (playbin),
 bounded to ~60 seconds and stopped cleanly. Volume is pushed to max via the
-profiled D-Bus interface so a silenced device still rings. If the ringtone file
-cannot be played a raw sine tone is used as a last resort.
+profiled D-Bus interface so a silenced device still rings; when the ring ends
+(RING_STOP or timeout) the previous profile and volumes are restored, unless
+the user changed them meanwhile. If the ringtone file cannot be played a raw
+sine tone is used as a last resort.
 
 Run from the (user) command daemon. Never raises; returns True if a ring was
 started.
 """
 
+import json
 import logging
 import os
 import threading
@@ -30,6 +33,15 @@ _STATE_FILE = "ring_active"
 PROFILED_NAME = "com.nokia.profiled"
 PROFILED_PATH = "/com/nokia/profiled"
 PROFILED_IFACE = "com.nokia.profiled"
+LOUD_PROFILE = "general"
+VOLUME_KEYS = ("ringing.alert.volume", "system.sound.level.volume")
+
+# Profile + volumes from before a ring, kept on disk until restored so a
+# daemon restart in the middle of a ring still puts them back (see
+# recover_volume()). {"previous": {...}, "applied": {...}}; each dict holds
+# "profile" and the VOLUME_KEYS that could be read.
+_RESTORE_FILE = "ring_volume_restore.json"
+_volume_lock = threading.Lock()
 
 _active = {"stop": None, "timer": None}
 _preview = {"stop": None, "timer": None}
@@ -70,26 +82,138 @@ def is_ringing():
     return False
 
 
-def _force_volume_max():
-    """Best-effort: raise ringtone/system volume so a silent device still rings."""
+def _profiled():
+    import dbus
+    return dbus.Interface(dbus.SessionBus().get_object(PROFILED_NAME,
+                                                       PROFILED_PATH),
+                          PROFILED_IFACE)
+
+
+def _read_volume_state(prof):
+    """Current profile and loud-profile volumes; unreadable entries are left
+    out (they are then neither compared nor restored)."""
+    state = {}
     try:
-        import dbus
-        bus = dbus.SessionBus()
-        prof = dbus.Interface(bus.get_object(PROFILED_NAME, PROFILED_PATH),
-                              PROFILED_IFACE)
-        # Switch to the 'general' (loud) profile and max the ringtone volume.
+        state["profile"] = str(prof.get_profile())
+    except Exception as exc:
+        log.info("could not read profile: %s", exc)
+    for key in VOLUME_KEYS:
         try:
-            prof.set_profile("general")
-        except Exception:
-            pass
-        for key in ("ringing.alert.volume", "system.sound.level.volume"):
+            state[key] = str(prof.get_value(LOUD_PROFILE, key))
+        except Exception as exc:
+            log.info("could not read %s: %s", key, exc)
+    return state
+
+
+def _restore_path():
+    return os.path.join(paths.data_dir(), _RESTORE_FILE)
+
+
+def _save_restore(record):
+    try:
+        with open(_restore_path(), "w") as fh:
+            json.dump(record, fh)
+    except OSError as exc:
+        log.info("could not save volume restore state: %s", exc)
+
+
+def _load_restore():
+    try:
+        with open(_restore_path()) as fh:
+            record = json.load(fh)
+        return record if isinstance(record, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _drop_restore():
+    try:
+        os.remove(_restore_path())
+    except OSError:
+        pass
+
+
+def _force_volume_max():
+    """Best-effort: raise ringtone/system volume so a silent device still
+    rings, remembering the previous state for _restore_volume()."""
+    with _volume_lock:
+        try:
+            prof = _profiled()
+            # A restore still pending (ring restarted, or a daemon restart
+            # mid-ring) already holds the user's real state: keep it instead
+            # of saving the forced 100% as "previous".
+            pending = _load_restore()
+            previous = pending["previous"] if pending else \
+                _read_volume_state(prof)
+            # Switch to the 'general' (loud) profile and max the volumes.
             try:
-                prof.set_value("general", key, "100")
+                prof.set_profile(LOUD_PROFILE)
             except Exception:
                 pass
-        log.info("forced loud profile / max volume (best-effort)")
-    except Exception as exc:
-        log.info("could not force volume: %s", exc)
+            for key in VOLUME_KEYS:
+                try:
+                    prof.set_value(LOUD_PROFILE, key, "100")
+                except Exception:
+                    pass
+            # Read back what was applied: the restore compares against it to
+            # notice a change by the user during the ring.
+            applied = _read_volume_state(prof)
+            _save_restore({"previous": previous, "applied": applied})
+            log.info("forced loud profile / max volume (was %s)", previous)
+        except Exception as exc:
+            log.info("could not force volume: %s", exc)
+
+
+def _restore_volume():
+    """Put profile and volumes from before the ring back. Entries the user
+    changed during the ring are kept. Never raises."""
+    with _volume_lock:
+        record = _load_restore()
+        if record is None:
+            return
+        try:
+            prof = _profiled()
+        except Exception as exc:
+            # Keep the record: the next start (recover_volume) retries.
+            log.info("could not restore volume: %s", exc)
+            return
+        previous = record.get("previous") or {}
+        applied = record.get("applied") or {}
+        now = _read_volume_state(prof)
+        restored, kept = [], []
+        # Volumes first, the profile last: switching back to "silent" before
+        # the volumes would not matter, but this keeps "general" consistent.
+        for key in VOLUME_KEYS + ("profile",):
+            if key not in previous or key not in applied:
+                continue
+            if previous[key] == applied[key]:
+                continue  # nothing was changed by the ring
+            if now.get(key) != applied[key]:
+                kept.append(key)  # changed by the user meanwhile
+                continue
+            try:
+                if key == "profile":
+                    prof.set_profile(previous[key])
+                else:
+                    prof.set_value(LOUD_PROFILE, key, previous[key])
+                restored.append("%s=%s" % (key, previous[key]))
+            except Exception as exc:
+                log.info("could not restore %s: %s", key, exc)
+        _drop_restore()
+        if restored:
+            log.info("restored after ring: %s", ", ".join(restored))
+        if kept:
+            log.info("changed during ring, kept: %s", ", ".join(kept))
+
+
+def recover_volume():
+    """Call once at daemon start: restores the volume a ring left at max when
+    the daemon was stopped/killed before the ring ended. Never raises."""
+    if _load_restore() is None:
+        return
+    log.info("ring volume restore pending from an interrupted ring")
+    _clear_state()
+    _restore_volume()
 
 
 def _gst_init():
@@ -204,6 +328,7 @@ def ring(duration=RING_SECONDS):
         stop = _play_sine()
     if stop is None:
         log.error("no ring mechanism available")
+        _restore_volume()
         return False
 
     _active["stop"] = stop
@@ -231,6 +356,9 @@ def stop_current():
             pass
         _active["stop"] = None
         log.info("ring stopped")
+    # Also covers a ring that never started (no ring mechanism) after the
+    # volume was already forced.
+    _restore_volume()
 
 def preview(path, duration=6):
     """Play `path` once for up to `duration` seconds for the Settings audition.

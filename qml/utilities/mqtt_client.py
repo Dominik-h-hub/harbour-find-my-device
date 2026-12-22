@@ -159,6 +159,14 @@ def topic_health(device_id):
     return "fmd/%s/hc" % device_id
 
 
+# Wildcard filters for the UI listener when the broker caps the number of
+# subscriptions per client. "+" is exactly ONE level: fmd/+ matches only the
+# location topic fmd/<id> (never /cmd, /hc or /cmd/ack), fmd/+/cmd/ack only acks.
+TOPIC_ALL_LOCATIONS = "fmd/+"
+TOPIC_ALL_ACKS = "fmd/+/cmd/ack"
+WILDCARD_TOPICS = (TOPIC_ALL_LOCATIONS, TOPIC_ALL_ACKS)
+
+
 def client_id(device_id, role):
     return "%s-%s" % (device_id, role)
 
@@ -218,12 +226,19 @@ class FmdMqttClient(object):
                                             fmd/<id>/cmd/ack topic.
     on_connected()                       -- called after every (re)connect, once
                                             the subscriptions are re-applied.
+    on_subscribe_refused(topic)          -- called (paho thread) when the broker
+                                            answers a SUBSCRIBE with 0x80.
+    accept_device(device_id, kind)       -- optional filter, kind is "loc",
+                                            "ack" or "cmd"; False drops the
+                                            message before it is parsed/logged
+                                            (needed with wildcard subscriptions).
     Subscriptions are remembered and re-applied on reconnect.
     """
 
     def __init__(self, server, port, tls, username, password, cid,
                  on_command=None, on_location=None, on_ack=None,
-                 clean_session=True, on_connected=None):
+                 clean_session=True, on_connected=None,
+                 on_subscribe_refused=None, accept_device=None):
         self.server = server
         self.port = int(port)
         self.tls = bool(tls)
@@ -234,6 +249,8 @@ class FmdMqttClient(object):
         self.on_location = on_location
         self.on_ack = on_ack
         self.on_connected = on_connected
+        self.on_subscribe_refused = on_subscribe_refused
+        self.accept_device = accept_device
         self._client = None
         self._connected = False
         self._closed = False
@@ -562,6 +579,14 @@ class FmdMqttClient(object):
     def subscribe_ack(self, device_id):
         self._add_sub(topic_ack(device_id), "ack")
 
+    def subscribe_all_locations(self):
+        """fmd/+ -- every device's location; pair with accept_device."""
+        self._add_sub(TOPIC_ALL_LOCATIONS, "loc")
+
+    def subscribe_all_acks(self):
+        """fmd/+/cmd/ack -- every device's acks; pair with accept_device."""
+        self._add_sub(TOPIC_ALL_ACKS, "ack")
+
     def _add_sub(self, topic, kind):
         with self._subs_lock:
             self._subs[topic] = kind
@@ -781,6 +806,12 @@ class FmdMqttClient(object):
         if not codes or any(c >= 0x80 for c in codes):
             log.error("broker REFUSED subscription %s rc=%s (%s)",
                       topic, codes, self.cid)
+            if self.on_subscribe_refused is not None:
+                try:
+                    self.on_subscribe_refused(topic)
+                except Exception:
+                    log.exception("on_subscribe_refused callback failed (%s)",
+                                  self.cid)
             return
         with self._subs_lock:
             self._subs_confirmed.add(topic)
@@ -808,6 +839,23 @@ class FmdMqttClient(object):
                 self._hc_unanswered_since = 0.0
                 log.debug("health check echo (%s)", self.cid)
             return
+        device_id = _device_from_topic(topic)
+        if self.accept_device is not None:
+            kind = ("ack" if topic.endswith("/cmd/ack")
+                    else "cmd" if topic.endswith("/cmd") else "loc")
+            # Before parsing and before the info log: with a wildcard
+            # subscription every foreign device on the broker arrives here
+            # (all retained locations on each reconnect), which must neither
+            # cost a JSON parse nor flood the file log.
+            try:
+                accepted = self.accept_device(device_id, kind)
+            except Exception:
+                log.exception("accept_device filter failed (%s)", self.cid)
+                accepted = False
+            if not accepted:
+                log.debug("message on %s from unknown device dropped (%s)",
+                          topic, self.cid)
+                return
         try:
             payload = json.loads(msg.payload.decode("utf-8"))
         except Exception:
@@ -820,7 +868,6 @@ class FmdMqttClient(object):
             log.warning("message on %s is not a JSON object (%s), ignored",
                         topic, type(payload).__name__)
             return
-        device_id = _device_from_topic(topic)
         log.info("mqtt message on %s (%s)", topic, self.cid)
         try:
             if topic.endswith("/cmd/ack"):

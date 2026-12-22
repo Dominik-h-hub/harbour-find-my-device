@@ -46,6 +46,11 @@ CONNECT_TIMEOUT_S = 25        # CONNACK wait per connection attempt. 25, not 15:
                               # a TLS connect right after a handover regularly
                               # needs longer, and both attempts timing out at
                               # 15s cost a fix the link would have carried.
+FIX_TIMEOUT_S = 90            # normal fix wait per cycle
+FIX_TIMEOUT_EXTENDED_S = 180  # right after auto-enabling location and after
+                              # repeated failures: a cold start without A-GPS
+                              # often needs longer than 90s.
+EXTEND_AFTER_FAILURES = 2     # consecutive "no fix" cycles before extending
 
 # Set by SIGTERM/SIGINT; every wait blocks on this event instead of polling a
 # flag once per second (300 wakeups per 5-min cycle cost more battery than
@@ -67,9 +72,10 @@ class _Heartbeat(object):
     """Keeps the GPS daemon's heartbeat fresh from its own thread.
 
     The beat must not depend on the main loop making progress: one cycle
-    blocks for up to ~92s in the fix wait plus another ~30s in the MQTT
-    publish, while the UI already treats a heartbeat older than
-    runtime.HEARTBEAT_FRESH_S (90s) as "daemon stopped". Tying the beat to the
+    blocks for up to ~92s (~182s when extended, see FIX_TIMEOUT_EXTENDED_S)
+    in the fix wait plus another ~30s in the MQTT publish, while the UI
+    already treats a heartbeat older than runtime.HEARTBEAT_FRESH_S (90s) as
+    "daemon stopped". Tying the beat to the
     loop therefore made the Settings page flash "not installed" in the middle
     of every tick.
 
@@ -143,6 +149,8 @@ class GpsDaemon(object):
         # positions worthless. Second line of defence behind the in-tick
         # reconnect+republish of mqtt_client._publish.
         self._pending = None
+        # "no GPS fix" cycles in a row; drives the extended fix timeout.
+        self._consecutive_failures = 0
 
     # -- mqtt --
     def _publish(self, own_id, payload):
@@ -218,31 +226,44 @@ class GpsDaemon(object):
                 "speed": fixed_location.SPEED,
                 "accuracy": fixed_location.ACCURACY_M, "battery": battery,
             })
+            self._consecutive_failures = 0
             return
 
         # Auto-enable location if opted in and currently off -- or on in a
         # network-only mode, which gives no fix without a connection. Without
         # opt-in only "off" skips the fix; network-only may still work.
         why = location_control.needs_enable()
+        just_enabled = False
         if why is not None:
             if settings.get_bool(settings.AUTO_ENABLE_LOCATION):
                 log.info("auto-enabling location services (was %s)", why)
                 location_control.set_location_enabled(enable=True)
                 location_control.wait_until_enabled()  # priv service applies it async
                 time.sleep(3)   # allow the provider to start before first fix
+                just_enabled = True
             elif why == "off":
                 log.info("location disabled and auto-enable off; skipping fix")
                 self._flush_pending()
                 return
 
         import gps_reader  # imported here so an early import error doesn't kill boot
-        # should_abort: leave the up-to-90s fix wait as soon as SIGTERM arrives,
+        # The enable takes effect on geoclue's next start, i.e. a cold start;
+        # after repeated misses give the receiver more time as well.
+        if just_enabled or \
+                self._consecutive_failures >= EXTEND_AFTER_FAILURES:
+            timeout = FIX_TIMEOUT_EXTENDED_S
+            log.info("extended fix wait %ss (%s)", timeout,
+                     "location just enabled" if just_enabled else
+                     "%d failed cycles in a row" % self._consecutive_failures)
+        else:
+            timeout = FIX_TIMEOUT_S
+        # should_abort: leave the fix wait as soon as SIGTERM arrives,
         # otherwise systemd's stop timeout (90s) SIGKILLs us -> unit state
         # "failed". A settings save aborts it too, so the UI does not sit on
         # "applying" for the rest of the timeout.
         abort = (_stop.is_set if generation is None
                  else _abort_on_settings_change(generation))
-        fix = gps_reader.get_fix(timeout=90, should_abort=abort)
+        fix = gps_reader.get_fix(timeout=timeout, should_abort=abort)
         if _stop.is_set():
             return
         # A successful fix is kept even if the settings changed meanwhile --
@@ -253,11 +274,13 @@ class GpsDaemon(object):
             return
         battery = gps_reader.read_battery_level()
         if not fix.success:
+            self._consecutive_failures += 1
             log.warning("no GPS fix: %s", fix.error)
             # No new position this tick: an older stranded one is still the
             # newest we have -- deliver it now.
             self._flush_pending()
             return
+        self._consecutive_failures = 0
         gpsstore.store_fix(own_id, fix.timestamp_utc, fix.timestamp_local,
                            fix.lat, fix.lon, fix.alt, fix.speed,
                            fix.accuracy_h, battery)

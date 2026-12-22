@@ -92,7 +92,20 @@ def own_device_id(conn=None):
 
 
 # --- remote devices --------------------------------------------------------
-def add_remote(device_id, label, pin, conn=None):
+# Commands that can be hidden per device on the Devices tab (UI only: what a
+# device actually allows is decided by the target's own settings).
+HIDEABLE_COMMANDS = ("GPS", "RING", "LOCK", "CAMERA", "DELETE")
+
+
+def normalize_hidden(commands):
+    """List/CSV of command names -> canonical CSV of known hideable commands."""
+    if isinstance(commands, str):
+        commands = commands.split(",")
+    wanted = set((c or "").strip().upper() for c in (commands or []))
+    return ",".join(c for c in HIDEABLE_COMMANDS if c in wanted)
+
+
+def add_remote(device_id, label, pin, conn=None, hidden_commands=None):
     """Insert a remote device. Returns (ok, error_message)."""
     if not is_valid_id(device_id):
         return False, "Device-Id must be 10 letters/digits, no spaces"
@@ -105,9 +118,10 @@ def add_remote(device_id, label, pin, conn=None):
             return False, "A device with this id already exists"
         now = iso_utc()
         conn.execute(
-            "INSERT INTO devices (Device_Id, Device_Label, Is_Own, Pin, Created_Utc) "
-            "VALUES (?, ?, 0, ?, ?)",
-            (device_id, label or "", obfuscate(pin) if pin else None, now))
+            "INSERT INTO devices (Device_Id, Device_Label, Is_Own, Pin, "
+            "Hidden_Commands, Created_Utc) VALUES (?, ?, 0, ?, ?, ?)",
+            (device_id, label or "", obfuscate(pin) if pin else None,
+             normalize_hidden(hidden_commands), now))
         if own:
             conn.commit()
         log.info("remote device added: %s (label=%r)", device_id, label)
@@ -117,9 +131,10 @@ def add_remote(device_id, label, pin, conn=None):
             conn.close()
 
 
-def update_device(device_id, label=None, pin=None, conn=None):
-    """Update a remote device's label and/or PIN. Own device label uses this too
-    (pass pin=None for own device). Returns (ok, error_message).
+def update_device(device_id, label=None, pin=None, conn=None,
+                  hidden_commands=None):
+    """Update a remote device's label, PIN and/or hidden commands. Own device
+    label uses this too (pass pin=None for own device). Returns (ok, error_message).
     """
     own = conn is None
     conn = conn or db.connect()
@@ -135,6 +150,9 @@ def update_device(device_id, label=None, pin=None, conn=None):
         if pin is not None:
             sets.append("Pin = ?")
             params.append(obfuscate(pin) if pin else None)
+        if hidden_commands is not None:
+            sets.append("Hidden_Commands = ?")
+            params.append(normalize_hidden(hidden_commands))
         if not sets:
             return True, None
         params.append(device_id)
@@ -297,6 +315,9 @@ def _row_to_dict(row):
         "last_auth_result": row["Last_Auth_Result"],
         "deleted": int(row["Deleted"] or 0),
         "last_ack_utc": row["Last_Ack_Utc"],
+        # Tolerate a DB not yet migrated by this version (column missing).
+        "hidden_commands": [c for c in (row["Hidden_Commands"] or "").split(",") if c]
+                           if "Hidden_Commands" in row.keys() else [],
         "created_utc": row["Created_Utc"],
         "updated_utc": row["Updated_Utc"],
     }
