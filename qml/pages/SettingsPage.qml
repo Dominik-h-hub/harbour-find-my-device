@@ -817,9 +817,10 @@ Dialog {
                     wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
-                    text: qsTr("The standard OpenStreetMap is not zoomable but you can create a free account " +
-                                "at Geoapify to get a free API key for a zoomable map. The key is optional, but " +
-                                "without it the map will not be zoomable.")
+                    text: qsTr("OpenStreetMap needs no key: tap the map to zoom and pan. Optional: with a free " +
+                                "Geoapify API key the map tiles come from Geoapify instead of the volunteer-run " +
+                                "OpenStreetMap servers. Advantages: your own free quota (relieves the public " +
+                                "OpenStreetMap servers), up to one zoom level closer and a different map style.")
                 }
                 ComboBox {
                     id: providerCombo

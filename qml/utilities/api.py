@@ -332,6 +332,18 @@ def _own_ringing():
 # =========================================================================
 # Devices
 # =========================================================================
+def _actions_enabled(dev):
+    """Remote command buttons usable for this device? Grey on auth_failed,
+    no-response (ack timeout), a missing PIN (remote) or a wiped device. The
+    own device is never greyed."""
+    if dev["is_own"] == 1:
+        return True
+    return (bool(dev.get("pin"))
+            and (dev.get("last_auth_result") or "") != "auth_failed"
+            and dev["device_id"] not in _timed_out
+            and not dev.get("deleted"))
+
+
 def list_devices():
     """Devices for the Devices page, each with last fix and button-enable flags."""
     webdav_ok = bool(settings.get(settings.WEBDAV_URL)
@@ -345,10 +357,7 @@ def list_devices():
         auth_failed = last_result == "auth_failed"
         no_response = dev["device_id"] in _timed_out
         is_deleted = bool(dev.get("deleted"))
-        # Buttons start active; grey on auth_failed, no-response (ack timeout), a
-        # missing PIN (remote) or a wiped device. The own device is never greyed.
-        actions_enabled = (dev["is_own"] == 1) or (
-            has_pin and not auth_failed and not no_response and not is_deleted)
+        actions_enabled = _actions_enabled(dev)
         result.append({
             "device_id": dev["device_id"],
             "label": devices.display_label(dev),
@@ -563,10 +572,19 @@ def get_map_data():
     network_online = _network_online(server, port)
     gps_available = _location_enabled()
 
+    devs = {d["device_id"]: d for d in devices.list_devices()}
+    now = time.time()
     markers = []
     for row in gpsstore.get_latest_all():
         if row["latitude"] is None or row["longitude"] is None:
             continue
+        dev = devs.get(row["device_id"])
+        is_own = row.get("is_own", 0) == 1
+        # "Update position" in the map's info card: the own device takes a
+        # local fix, a remote one gets the GPS command -- unless the user hid
+        # GPS for it or its commands are greyed (PIN missing/wrong, no answer).
+        gps_hidden = bool(dev) and "GPS" in (dev.get("hidden_commands") or [])
+        can_update = is_own or (bool(dev) and not gps_hidden and _actions_enabled(dev))
         markers.append({
             "device_id": row["device_id"],
             "label": row.get("device_label") or row["device_id"],
@@ -576,6 +594,9 @@ def get_map_data():
             "battery": row["battery_level"],
             "accuracy": row["accuracy"],
             "is_own": row.get("is_own", 0),
+            "age_s": _age_seconds(row["timestamp_utc"], now),
+            "update_hidden": gps_hidden and not is_own,
+            "can_update": can_update,
         })
     return {
         "devices": markers,
@@ -585,6 +606,17 @@ def get_map_data():
         "geoapify_key": settings.get(settings.GEOAPIFY_KEY),
         "osm_user_agent": osm_user_agent(),
     }
+
+
+def _age_seconds(timestamp_utc, now):
+    """Seconds since an ISO UTC timestamp (…Z), -1 when unparsable."""
+    import calendar
+    try:
+        t = calendar.timegm(time.strptime((timestamp_utc or "")[:19],
+                                          "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return -1
+    return max(0, int(now - t))
 
 
 # --- location availability (read-only, sandbox-safe) -----------------------

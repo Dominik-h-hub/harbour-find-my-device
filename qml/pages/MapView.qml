@@ -18,14 +18,10 @@ SilicaFlickable {
     property bool activeTab: true
     onActiveTabChanged: if (activeTab) reload()
 
-    // Interactive exploration is only meaningful with Geoapify (OSM stays static
-    // to limit tile requests). Mirrors MapCanvas.useGeoapify.
-    property bool canExplore: Bridge.tileProvider === "geoapify" && Bridge.geoapifyKey !== ""
-
-    // Last computed view, handed to FullMapPage so it opens where the tab is.
-    property real centerLat: 0
-    property real centerLon: 0
-    property real centerZoom: 13
+    // The tab itself stays static (tab swipes and the pull-down menu would
+    // fight with panning); tapping it opens the interactive FullMapPage, for
+    // OpenStreetMap as well as Geoapify.
+    readonly property int deviceCount: (mapData.devices || []).length
 
     PullDownMenu {
         MenuItem {
@@ -52,67 +48,30 @@ SilicaFlickable {
         Bridge.call("refresh_location", [], function () { /* result via signals */ });
     }
 
+    // Hand the devices to the map and fit them all into view.
     function rebuildMarkers() {
-        deviceModel.clear();
-        var devs = root.mapData.devices || [];
-        var minLat = 90, maxLat = -90, minLon = 180, maxLon = -180, n = 0;
-        for (var i = 0; i < devs.length; i++) {
-            var d = devs[i];
-            deviceModel.append({
-                deviceId: d.device_id,
-                label: d.label,
-                lat: d.lat,
-                lon: d.lon,
-                timestampLocal: d.timestamp_local || "",
-                battery: d.battery === null ? -1 : d.battery,
-                isOwn: d.is_own ? 1 : 0
-            });
-            if (d.lat < minLat) minLat = d.lat;
-            if (d.lat > maxLat) maxLat = d.lat;
-            if (d.lon < minLon) minLon = d.lon;
-            if (d.lon > maxLon) maxLon = d.lon;
-            n++;
-        }
-        if (n > 0) {
-            // Centre on the bounding box; with several devices pick a zoom that fits
-            // them all in view (with a buffer), otherwise a close single-device zoom.
-            root.centerLat = (minLat + maxLat) / 2;
-            root.centerLon = (minLon + maxLon) / 2;
-            if (n === 1 || root.width < 100 || root.height < 100)
-                root.centerZoom = n === 1 ? (root.canExplore ? 20 : 19) : 13;
-            else
-                root.centerZoom = root.fitZoom(minLat, minLon, maxLat, maxLon,
-                                               root.width, root.height);
-            if (mapLoader.item && mapLoader.status === Loader.Ready)
-                mapLoader.item.recenter(root.centerLat, root.centerLon, root.centerZoom);
+        if (mapLoader.item && mapLoader.status === Loader.Ready) {
+            mapLoader.item.devices = root.mapData.devices || [];
+            mapLoader.item.fitDevices();
         }
     }
 
-    // Function to fit map zoom for multiple devices.
-    function fitZoom(minLat, minLon, maxLat, maxLon, w, h) {
-        var TILE = 256;
-        var PAD = 64;                       // px buffer per side
-        var ZOOM_MARGIN = 0.5; // adjust to 0.7 if its too close to border or 0.3 if too far away from borders.
-        var usableW = Math.max(32, w - 2 * PAD);
-        var usableH = Math.max(32, h - 2 * PAD);
-        var latFrac = Math.abs(_latMerc(maxLat) - _latMerc(minLat)) / (2 * Math.PI);
-        var lonFrac = Math.abs(maxLon - minLon) / 360;
-        var EPS = 1e-9;
-        var latZoom = latFrac > EPS ? Math.log(usableH / TILE / latFrac) / Math.LN2 : 20;
-        var lonZoom = lonFrac > EPS ? Math.log(usableW / TILE / lonFrac) / Math.LN2 : 20;
-        var z = Math.min(latZoom, lonZoom) - ZOOM_MARGIN;
-        var maxZ = root.canExplore ? 20 : 19;
-        return isFinite(z) ? Math.min(z, maxZ) : 13;
+    // Open the interactive map: on a tapped device, a tapped cluster, or
+    // where the tab currently looks.
+    function openFullMap(x, y) {
+        var canvas = mapLoader.item;
+        var hit = canvas ? canvas.itemAt(x, y) : null;
+        var props = {
+            startLat: canvas ? canvas.center.latitude : 0,
+            startLon: canvas ? canvas.center.longitude : 0,
+            startZoom: canvas ? canvas.zoomLevel : 13
+        };
+        if (hit && hit.kind === "pin")
+            props.focusDeviceId = hit.deviceId;
+        else if (hit)
+            props.clusterIds = hit.ids;
+        pageStack.push(Qt.resolvedUrl("FullMapPage.qml"), props);
     }
-
-    // Mercator-projected latitude (radians), used by fitZoom.
-    function _latMerc(lat) {
-        var s = Math.sin(lat * Math.PI / 180);
-        s = Math.max(-0.9999, Math.min(0.9999, s));
-        return Math.log((1 + s) / (1 - s)) / 2;
-    }
-
-    ListModel { id: deviceModel }
 
     function reloadMap() {
         mapLoader.active = false;
@@ -148,6 +107,8 @@ SilicaFlickable {
     }
 
     Component.onCompleted: reload()
+    // The fit depends on the map size, which may only be final after load.
+    onHeightChanged: rebuildMarkers()
 
     // --- the map (static; isolated in MapCanvas.qml) ----------------------
     // The map starts below a Theme.itemSizeSmall gap so neither the map nor
@@ -159,36 +120,38 @@ SilicaFlickable {
         active: Bridge.ready && Bridge.osmUserAgent !== ""
         source: Qt.resolvedUrl("MapCanvas.qml")
         onStatusChanged: {
-            if (status === Loader.Ready && item) {
-                item.markerModel = deviceModel;
+            if (status === Loader.Ready && item)
                 root.rebuildMarkers();
-            }
         }
     }
 
     MouseArea {
         anchors.fill: mapLoader
-        enabled: root.canExplore && mapLoader.status === Loader.Ready
-        onClicked: pageStack.push(Qt.resolvedUrl("FullMapPage.qml"), {
-            markerModel: deviceModel,
-            startLat: root.centerLat,
-            startLon: root.centerLon,
-            startZoom: root.centerZoom
-        })
+        enabled: mapLoader.status === Loader.Ready
+        onClicked: root.openFullMap(mouse.x, mouse.y)
     }
 
-    Label {
+    // Hint on a dark pill: plain text on busy map tiles is hardly readable.
+    // Kept above the attribution line in the bottom-right corner.
+    Rectangle {
         anchors {
             bottom: parent.bottom
             horizontalCenter: parent.horizontalCenter
-            bottomMargin: Theme.paddingLarge
+            bottomMargin: Theme.paddingLarge + Theme.fontSizeTiny + Theme.paddingSmall
         }
-        visible: root.canExplore && mapLoader.status === Loader.Ready
-        text: qsTr("Tap the map to explore")
-        font.pixelSize: Theme.fontSizeTiny
-        color: Theme.primaryColor
-        style: Text.Outline
-        styleColor: Theme.overlayBackgroundColor
+        visible: mapLoader.status === Loader.Ready && root.deviceCount > 0
+        width: hintLabel.width + 2 * Theme.paddingLarge
+        height: hintLabel.height + Theme.paddingMedium
+        radius: height / 2
+        color: Theme.rgba(Theme.overlayBackgroundColor, 0.8)
+
+        Label {
+            id: hintLabel
+            anchors.centerIn: parent
+            text: qsTr("Tap the map to explore")
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.highlightColor
+        }
     }
 
     // Fallback shown when the QtLocation module is not installed on the device.
@@ -218,7 +181,10 @@ SilicaFlickable {
 
     // --- attribution (visible when the map is up) --------------------------
     Label {
-        anchors { bottom: parent.bottom; right: parent.right; margins: Theme.paddingSmall }
+        anchors {
+            bottom: parent.bottom; right: parent.right
+            bottomMargin: Theme.paddingSmall; rightMargin: Theme.horizontalPageMargin
+        }
         visible: mapLoader.status === Loader.Ready
         text: "© OpenStreetMap contributors"
         font.pixelSize: Theme.fontSizeTiny
@@ -259,7 +225,7 @@ SilicaFlickable {
     }
 
     ViewPlaceholder {
-        enabled: root.mapReady && deviceModel.count === 0
+        enabled: root.mapReady && root.deviceCount === 0
                  && mapLoader.status !== Loader.Error
         text: qsTr("No location yet")
         hintText: qsTr("Pull down and tap 'Update map'")

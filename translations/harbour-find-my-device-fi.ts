@@ -172,7 +172,7 @@
 <context>
     <name>DevicesView</name>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="168"/>
+        <location filename="../qml/pages/DevicesView.qml" line="184"/>
         <source>Commands</source>
         <translation>Komennot</translation>
     </message>
@@ -192,148 +192,159 @@
         <translation>Päivitä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="87"/>
+        <location filename="../qml/pages/DevicesView.qml" line="95"/>
         <source>Could not send %1: %2</source>
         <translation>Ei voitu lähettää %1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="100"/>
+        <location filename="../qml/pages/DevicesView.qml" line="108"/>
         <source>%1 sent</source>
         <translation>%1 lähetetty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="99"/>
+        <location filename="../qml/pages/DevicesView.qml" line="107"/>
         <source>%1 acknowledged</source>
         <translation>%1 hyväksytty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="102"/>
+        <location filename="../qml/pages/DevicesView.qml" line="110"/>
         <source>%1 failed: wrong PIN</source>
         <translation>%1 epäonnistui: väärä PIN-koodi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="103"/>
+        <location filename="../qml/pages/DevicesView.qml" line="111"/>
         <source>%1 disabled on target</source>
         <translation>%1 hylätty kohteessa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="106"/>
+        <location filename="../qml/pages/DevicesView.qml" line="114"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="139"/>
+        <location filename="../qml/pages/DevicesView.qml" line="155"/>
         <source>(this device)</source>
         <translation>(tämä laite)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="151"/>
+        <location filename="../qml/pages/DevicesView.qml" line="167"/>
         <source>no PIN set</source>
         <translation>PIN-koodia ei ole asetettu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="152"/>
+        <location filename="../qml/pages/DevicesView.qml" line="168"/>
         <source>wrong PIN</source>
         <translation>väärä PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="153"/>
+        <location filename="../qml/pages/DevicesView.qml" line="169"/>
         <source>no response (check device id)</source>
         <translation>ei vastausta (tarkista laitteen tunnus)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="150"/>
+        <location filename="../qml/pages/DevicesView.qml" line="166"/>
         <source>Device deleted and not reachable anymore</source>
         <translation>Laite poistettu eikä ole enää tavoitettavissa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="98"/>
+        <location filename="../qml/pages/DevicesView.qml" line="76"/>
+        <source>No position for this device yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="106"/>
         <source>DELETE confirmed: device wiped</source>
         <translation>POISTA vahvistettu: laitteen tiedot poistettu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="104"/>
+        <location filename="../qml/pages/DevicesView.qml" line="112"/>
         <source>%1: no response</source>
         <translation>%1: ei vastausta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="154"/>
+        <location filename="../qml/pages/DevicesView.qml" line="170"/>
         <source>no data yet</source>
         <translation>ei vielä dataa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="190"/>
+        <location filename="../qml/pages/DevicesView.qml" line="206"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>RING</source>
         <translation>SOITA</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>STOP</source>
         <translation>PYSÄYTÄ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="209"/>
+        <location filename="../qml/pages/DevicesView.qml" line="225"/>
         <source>LOCK</source>
         <translation>LUKITSE</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="216"/>
+        <location filename="../qml/pages/DevicesView.qml" line="232"/>
         <source>CAMERA</source>
         <translation>KAMERA</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="244"/>
+        <location filename="../qml/pages/DevicesView.qml" line="248"/>
+        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <source>Show on map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="270"/>
         <source>Photo (front camera)</source>
         <translation>Valokuva (etukamera)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="232"/>
-        <location filename="../qml/pages/DevicesView.qml" line="250"/>
+        <location filename="../qml/pages/DevicesView.qml" line="253"/>
+        <location filename="../qml/pages/DevicesView.qml" line="276"/>
         <source>Edit</source>
         <translation>Muokkaa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="256"/>
+        <location filename="../qml/pages/DevicesView.qml" line="282"/>
         <source>Wipe device (DELETE)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <location filename="../qml/pages/DevicesView.qml" line="291"/>
         <source>Unpair device</source>
         <translation>Poista laitteen pariliitos</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="269"/>
+        <location filename="../qml/pages/DevicesView.qml" line="295"/>
         <source>Unpairing</source>
         <translation>Poistetaan pariliitosta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="279"/>
+        <location filename="../qml/pages/DevicesView.qml" line="305"/>
         <source>No devices</source>
         <translation>Ei laitteita</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="280"/>
+        <location filename="../qml/pages/DevicesView.qml" line="306"/>
         <source>Pull down to add a device</source>
         <translation>Pyyhkäise alas lisätäksesi laitteen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="148"/>
+        <location filename="../qml/pages/DevicesView.qml" line="164"/>
         <source>Last GPS FIX: %1</source>
         <translation>Viimeisin GPS-paikannus: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="101"/>
+        <location filename="../qml/pages/DevicesView.qml" line="109"/>
         <source>%1 queued until reconnect</source>
         <translation>%1 jonossa, kunnes yhdistetään uudelleen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="105"/>
+        <location filename="../qml/pages/DevicesView.qml" line="113"/>
         <source>Could not send %1: no connection</source>
         <translation>Ei voitu lähettää %1: ei yhteyttä</translation>
     </message>
@@ -341,7 +352,117 @@
 <context>
     <name>FullMapPage</name>
     <message>
-        <location filename="../qml/pages/FullMapPage.qml" line="68"/>
+        <location filename="../qml/pages/FullMapPage.qml" line="114"/>
+        <source>Requesting position…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="121"/>
+        <source>Could not send: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="134"/>
+        <source>Position updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="150"/>
+        <source>No new position received</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="162"/>
+        <source>Device is determining its position…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="163"/>
+        <source>Request sent, waiting for the device…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="164"/>
+        <source>No connection, request queued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="165"/>
+        <source>No connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="166"/>
+        <source>Wrong PIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="167"/>
+        <source>GPS is disabled on the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="168"/>
+        <source>No response from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="178"/>
+        <source>No GPS fix</source>
+        <translation type="unfinished">Ei GPS-tietoa</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="196"/>
+        <source>just now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="197"/>
+        <source>%1 min ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="198"/>
+        <source>%1 h ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="199"/>
+        <source>%1 d ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="207"/>
+        <source>Battery %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="209"/>
+        <source>± %1 m</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="268"/>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="319"/>
+        <source>(this device)</source>
+        <translation type="unfinished">(tämä laite)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="351"/>
+        <source>Update position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="378"/>
+        <source>%1 devices at this spot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="477"/>
         <source>Map module not available</source>
         <translation>Karttamoduulia ei ole käytettävissä</translation>
     </message>
@@ -367,77 +488,77 @@
 <context>
     <name>MapView</name>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="32"/>
+        <location filename="../qml/pages/MapView.qml" line="28"/>
         <source>Settings</source>
         <translation>Asetukset</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="187"/>
+        <location filename="../qml/pages/MapView.qml" line="151"/>
         <source>Tap the map to explore</source>
         <translation>Valitse kartta tutkiaksesi</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="36"/>
+        <location filename="../qml/pages/MapView.qml" line="32"/>
         <source>Update map</source>
         <translation>Päivitä kartta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="132"/>
+        <location filename="../qml/pages/MapView.qml" line="91"/>
         <source>No GPS fix</source>
         <translation>Ei GPS-tietoa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="249"/>
+        <location filename="../qml/pages/MapView.qml" line="215"/>
         <source>Internet connection not available</source>
         <translation>Internetyhteys ei ole käytettävissä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="250"/>
+        <location filename="../qml/pages/MapView.qml" line="216"/>
         <source>GPS not available</source>
         <translation>GPS ei ole käytettävissä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="264"/>
+        <location filename="../qml/pages/MapView.qml" line="230"/>
         <source>No location yet</source>
         <translation>Ei vielä sijaintia</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="265"/>
+        <location filename="../qml/pages/MapView.qml" line="231"/>
         <source>Pull down and tap &apos;Update map&apos;</source>
         <translation>Pyyhkäise alas ja valitse &apos;Päivitä kartta&apos;</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="204"/>
+        <location filename="../qml/pages/MapView.qml" line="167"/>
         <source>Map module not available</source>
         <translation>Karttamoduuli ei ole käytettävissä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="212"/>
+        <location filename="../qml/pages/MapView.qml" line="175"/>
         <source>Install QtLocation on the device to show the map. Device positions are still listed on the Devices tab.</source>
         <translation>Asenna QtLocation laitteeseen nayttääksesi kartan. Laitteiden sijainnit ovat listattuna Laitteet-välilehdellä.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="127"/>
+        <location filename="../qml/pages/MapView.qml" line="86"/>
         <source>No GPS fix yet — Retry at next refresh time</source>
         <translation>Ei GPS-tietoa vielä — Yritä uudelleen seuraavalla päivityskerralla</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="129"/>
+        <location filename="../qml/pages/MapView.qml" line="88"/>
         <source>GPS is disabled</source>
         <translation>GPS on estetty</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="131"/>
+        <location filename="../qml/pages/MapView.qml" line="90"/>
         <source>GPS error</source>
         <translation>GPS-virhe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="128"/>
+        <location filename="../qml/pages/MapView.qml" line="87"/>
         <source>No GPS module available</source>
         <translation>GPS-moduuli ei ole käytettävissä</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="130"/>
+        <location filename="../qml/pages/MapView.qml" line="89"/>
         <source>GPS reader library unavailable</source>
         <translation>GPS-lukijan kirjasto ei ole käytettävissä</translation>
     </message>
@@ -697,51 +818,51 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="820"/>
-        <source>The standard OpenStreetMap is not zoomable but you can create a free account at Geoapify to get a free API key for a zoomable map. The key is optional, but without it the map will not be zoomable.</source>
-        <translation>OpenStreetMap-kartta ei ole zoomattavissa. Voit kuitenkin luoda ilmaisen Geoapify-tilin saadaksesi API-avaimen zoomattavaan karttaan. Avain on valinnainen, mutta ilman sitä kartan zoomaus ei onnistu.</translation>
+        <source>OpenStreetMap needs no key: tap the map to zoom and pan. Optional: with a free Geoapify API key the map tiles come from Geoapify instead of the volunteer-run OpenStreetMap servers. Advantages: your own free quota (relieves the public OpenStreetMap servers), up to one zoom level closer and a different map style.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="827"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="828"/>
         <source>Tile provider</source>
         <translation>Karttatiilipalvelu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="831"/>
         <source>OpenStreetMap Geoapify</source>
         <translation>OpenStreetMap Geoapify</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="836"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="837"/>
         <source>Geoapify API key (optional)</source>
         <translation>Geoapify API-avain (valinnainen)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="843"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="844"/>
         <source>About</source>
         <translation>Tietoja</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="857"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="858"/>
         <source>App Version</source>
         <translation>Sovellusversio</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="885"/>
         <source>Report a bug or request a feature</source>
         <translation>Raportoi virhe tai pyydä ominaisuutta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="940"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="941"/>
         <source>Code Repository</source>
         <translation>Koodin tietolähde</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="829"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
         <source>OpenStreetMap (no key needed)</source>
         <translation>OpenStreetMap (ei vaadi avainta)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="968"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="969"/>
         <source>User Manual</source>
         <translation>Käyttöohje</translation>
     </message>
@@ -781,7 +902,7 @@
         <translation>Salli komento GPS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="912"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
         <source>Add a translation</source>
         <translation>Lisää käännös</translation>
     </message>

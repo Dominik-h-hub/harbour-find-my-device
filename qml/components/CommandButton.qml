@@ -44,7 +44,8 @@ Rectangle {
     MouseArea {
         id: mouse
         anchors.fill: parent
-        enabled: root.btnEnabled
-        onClicked: root.activated()
+        // Always takes the tap, also when greyed: a tap on a disabled button
+        // must not fall through to what lies underneath (e.g. the device tile).
+        onClicked: if (root.btnEnabled) root.activated()
     }
 }

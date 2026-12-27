@@ -24,7 +24,7 @@ For the app usage see the [User Guide](docs/USER-GUIDE.md), for technical intern
 
 ## Features
 
-- **Locate your device** on an OpenStreetMap map (optional free Geoapify key needed for a zoomable map)
+- **Locate your device** on a zoomable OpenStreetMap map, no API key needed (Geoapify optional)
 - **Track other Sailfish OS devices** on the same map (Radar app installed + same MQTT broker)
 - **Publish your device's GPS position** via MQTT (optional — use your own or a free public broker)
 - **Remote commands**, via MQTT and/or SMS:

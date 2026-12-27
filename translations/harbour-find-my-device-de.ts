@@ -187,163 +187,284 @@
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="168"/>
+        <location filename="../qml/pages/DevicesView.qml" line="184"/>
         <source>Commands</source>
         <translation>Commands</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="87"/>
+        <location filename="../qml/pages/DevicesView.qml" line="95"/>
         <source>Could not send %1: %2</source>
         <translation>%1 konnte nicht gesendet werden: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="100"/>
+        <location filename="../qml/pages/DevicesView.qml" line="108"/>
         <source>%1 sent</source>
         <translation>%1 gesendet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="99"/>
+        <location filename="../qml/pages/DevicesView.qml" line="107"/>
         <source>%1 acknowledged</source>
         <translation>%1 bestätigt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="102"/>
+        <location filename="../qml/pages/DevicesView.qml" line="110"/>
         <source>%1 failed: wrong PIN</source>
         <translation>%1 fehlgeschlagen: falsche PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="103"/>
+        <location filename="../qml/pages/DevicesView.qml" line="111"/>
         <source>%1 disabled on target</source>
         <translation>%1 auf dem Zielgerät deaktiviert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="106"/>
+        <location filename="../qml/pages/DevicesView.qml" line="114"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="139"/>
+        <location filename="../qml/pages/DevicesView.qml" line="155"/>
         <source>(this device)</source>
         <translation>(dieses Gerät)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="151"/>
+        <location filename="../qml/pages/DevicesView.qml" line="167"/>
         <source>no PIN set</source>
         <translation>keine PIN gesetzt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="152"/>
+        <location filename="../qml/pages/DevicesView.qml" line="168"/>
         <source>wrong PIN</source>
         <translation>falsche PIN</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="153"/>
+        <location filename="../qml/pages/DevicesView.qml" line="169"/>
         <source>no response (check device id)</source>
         <translation>keine Antwort (Device-Id prüfen)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="150"/>
+        <location filename="../qml/pages/DevicesView.qml" line="166"/>
         <source>Device deleted and not reachable anymore</source>
         <translation>Gerät gelöscht und nicht mehr erreichbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="98"/>
+        <location filename="../qml/pages/DevicesView.qml" line="106"/>
         <source>DELETE confirmed: device wiped</source>
         <translation>DELETE bestätigt: Gerät gelöscht</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="104"/>
+        <location filename="../qml/pages/DevicesView.qml" line="112"/>
         <source>%1: no response</source>
         <translation>%1: keine Antwort</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="154"/>
+        <location filename="../qml/pages/DevicesView.qml" line="170"/>
         <source>no data yet</source>
         <translation>noch keine Daten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>STOP</source>
         <translation>STOP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="244"/>
+        <location filename="../qml/pages/DevicesView.qml" line="270"/>
         <source>Photo (front camera)</source>
         <translation>Foto (Frontkamera)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="232"/>
-        <location filename="../qml/pages/DevicesView.qml" line="250"/>
+        <location filename="../qml/pages/DevicesView.qml" line="253"/>
+        <location filename="../qml/pages/DevicesView.qml" line="276"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <location filename="../qml/pages/DevicesView.qml" line="291"/>
         <source>Unpair device</source>
         <translation>Gerät entkoppeln</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="269"/>
+        <location filename="../qml/pages/DevicesView.qml" line="295"/>
         <source>Unpairing</source>
         <translation>Entkoppeln</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="279"/>
+        <location filename="../qml/pages/DevicesView.qml" line="305"/>
         <source>No devices</source>
         <translation>Keine Geräte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="280"/>
+        <location filename="../qml/pages/DevicesView.qml" line="306"/>
         <source>Pull down to add a device</source>
         <translation>Nach unten ziehen, um ein Gerät hinzuzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>RING</source>
         <translation>RING</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="209"/>
+        <location filename="../qml/pages/DevicesView.qml" line="225"/>
         <source>LOCK</source>
         <translation>LOCK</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="216"/>
+        <location filename="../qml/pages/DevicesView.qml" line="232"/>
         <source>CAMERA</source>
         <translation>CAMERA</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="148"/>
+        <location filename="../qml/pages/DevicesView.qml" line="164"/>
         <source>Last GPS FIX: %1</source>
         <translation>Letzter GPS-Fix: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="101"/>
+        <location filename="../qml/pages/DevicesView.qml" line="109"/>
         <source>%1 queued until reconnect</source>
         <translation>%1 warten bis zum Reconnect</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="105"/>
+        <location filename="../qml/pages/DevicesView.qml" line="113"/>
         <source>Could not send %1: no connection</source>
         <translation>Konnte %1 nicht senden: keine Verbindung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="190"/>
+        <location filename="../qml/pages/DevicesView.qml" line="206"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="256"/>
+        <location filename="../qml/pages/DevicesView.qml" line="282"/>
         <source>Wipe device (DELETE)</source>
         <translation>Gerät löschen (DELETE)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="76"/>
+        <source>No position for this device yet</source>
+        <translation>Für dieses Gerät gibt es noch keine Position</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="248"/>
+        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <source>Show on map</source>
+        <translation>Auf Karte zeigen</translation>
     </message>
 </context>
 <context>
     <name>FullMapPage</name>
     <message>
-        <location filename="../qml/pages/FullMapPage.qml" line="68"/>
+        <location filename="../qml/pages/FullMapPage.qml" line="477"/>
         <source>Map module not available</source>
         <translation>Kartenmodul nicht verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="114"/>
+        <source>Requesting position…</source>
+        <translation>Position wird angefordert…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="121"/>
+        <source>Could not send: %1</source>
+        <translation>Senden fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="134"/>
+        <source>Position updated</source>
+        <translation>Position aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="162"/>
+        <source>Device is determining its position…</source>
+        <translation>Gerät ermittelt seine Position…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="163"/>
+        <source>Request sent, waiting for the device…</source>
+        <translation>Anfrage gesendet, warte auf das Gerät…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="164"/>
+        <source>No connection, request queued</source>
+        <translation>Keine Verbindung, Anfrage vorgemerkt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="165"/>
+        <source>No connection</source>
+        <translation>Keine Verbindung</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="166"/>
+        <source>Wrong PIN</source>
+        <translation>Falsche PIN</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="167"/>
+        <source>GPS is disabled on the device</source>
+        <translation>GPS ist auf dem Gerät deaktiviert</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="168"/>
+        <source>No response from the device</source>
+        <translation>Keine Antwort vom Gerät</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="178"/>
+        <source>No GPS fix</source>
+        <translation>Kein GPS-Fix</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="150"/>
+        <source>No new position received</source>
+        <translation>Keine neue Position erhalten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="196"/>
+        <source>just now</source>
+        <translation>gerade eben</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="197"/>
+        <source>%1 min ago</source>
+        <translation>vor %1 Min.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="198"/>
+        <source>%1 h ago</source>
+        <translation>vor %1 Std.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="199"/>
+        <source>%1 d ago</source>
+        <translation>vor %1 Tg.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="207"/>
+        <source>Battery %1%</source>
+        <translation>Akku %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="209"/>
+        <source>± %1 m</source>
+        <translation>± %1 m</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="268"/>
+        <source>Show all</source>
+        <translation>Alle zeigen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="319"/>
+        <source>(this device)</source>
+        <translation>(dieses Gerät)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="351"/>
+        <source>Update position</source>
+        <translation>Position aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="378"/>
+        <source>%1 devices at this spot</source>
+        <translation>%1 Geräte an dieser Stelle</translation>
     </message>
 </context>
 <context>
@@ -367,77 +488,77 @@
 <context>
     <name>MapView</name>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="32"/>
+        <location filename="../qml/pages/MapView.qml" line="28"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="187"/>
+        <location filename="../qml/pages/MapView.qml" line="151"/>
         <source>Tap the map to explore</source>
         <translation>Zum Erkunden auf die Karte tippen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="36"/>
+        <location filename="../qml/pages/MapView.qml" line="32"/>
         <source>Update map</source>
         <translation>Karte aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="132"/>
+        <location filename="../qml/pages/MapView.qml" line="91"/>
         <source>No GPS fix</source>
         <translation>Keine GPS-Ortung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="249"/>
+        <location filename="../qml/pages/MapView.qml" line="215"/>
         <source>Internet connection not available</source>
         <translation>Internetverbindung nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="250"/>
+        <location filename="../qml/pages/MapView.qml" line="216"/>
         <source>GPS not available</source>
         <translation>GPS nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="264"/>
+        <location filename="../qml/pages/MapView.qml" line="230"/>
         <source>No location yet</source>
         <translation>Noch kein Standort verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="265"/>
+        <location filename="../qml/pages/MapView.qml" line="231"/>
         <source>Pull down and tap &apos;Update map&apos;</source>
         <translation>Nach unten ziehen und „Karte aktualisieren“ antippen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="204"/>
+        <location filename="../qml/pages/MapView.qml" line="167"/>
         <source>Map module not available</source>
         <translation>Kartenmodul nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="212"/>
+        <location filename="../qml/pages/MapView.qml" line="175"/>
         <source>Install QtLocation on the device to show the map. Device positions are still listed on the Devices tab.</source>
         <translation>Installiere QtLocation auf dem Gerät, um die Karte anzuzeigen. Die Gerätepositionen werden weiterhin im Tab „Geräte“ aufgelistet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="127"/>
+        <location filename="../qml/pages/MapView.qml" line="86"/>
         <source>No GPS fix yet — Retry at next refresh time</source>
         <translation>Noch kein GPS-FIX — Retry bei nächstem FIX</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="129"/>
+        <location filename="../qml/pages/MapView.qml" line="88"/>
         <source>GPS is disabled</source>
         <translation>GPS ist deaktiviert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="131"/>
+        <location filename="../qml/pages/MapView.qml" line="90"/>
         <source>GPS error</source>
         <translation>GPS-Fehler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="128"/>
+        <location filename="../qml/pages/MapView.qml" line="87"/>
         <source>No GPS module available</source>
         <translation>Kein GPS-Modul verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="130"/>
+        <location filename="../qml/pages/MapView.qml" line="89"/>
         <source>GPS reader library unavailable</source>
         <translation>GPS-Reader-Library nicht verfügbar</translation>
     </message>
@@ -696,52 +817,47 @@
         <translation>Karte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="820"/>
-        <source>The standard OpenStreetMap is not zoomable but you can create a free account at Geoapify to get a free API key for a zoomable map. The key is optional, but without it the map will not be zoomable.</source>
-        <translation>Die Standard-OpenStreetMap bietet keine Zoomfunktion. Für eine zoombare Karte wird ein kostenloser API-Schlüssel von Geoapify benötigt, der über ein kostenfreies Konto erstellt werden kann. Ohne diesen Schlüssel ist kein Zoom möglich.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="827"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="828"/>
         <source>Tile provider</source>
         <translation>OSM-Kartenanbieter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="831"/>
         <source>OpenStreetMap Geoapify</source>
         <translation>OpenStreetMap Geoapify</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="836"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="837"/>
         <source>Geoapify API key (optional)</source>
         <translation>Geoapify-API-Key (optional)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="843"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="844"/>
         <source>About</source>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="857"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="858"/>
         <source>App Version</source>
         <translation>App-Version</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="885"/>
         <source>Report a bug or request a feature</source>
         <translation>Fehler melden / Feature anfordern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="940"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="941"/>
         <source>Code Repository</source>
         <translation>Code-Repository</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="829"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
         <source>OpenStreetMap (no key needed)</source>
         <translation>OpenStreetMap (kein Key erforderlich)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="968"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="969"/>
         <source>User Manual</source>
         <translation>Benutzerhandbuch</translation>
     </message>
@@ -781,7 +897,7 @@
         <translation>Command „GPS“ erlauben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="912"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
         <source>Add a translation</source>
         <translation>Übersetzung hinzufügen</translation>
     </message>
@@ -870,6 +986,11 @@
         <location filename="../qml/pages/SettingsPage.qml" line="410"/>
         <source>Lets the daemon turn on mobile data for a position push or photo upload and turn it off again afterwards. Not while connected to WLAN or roaming.</source>
         <translation>Ermöglicht dem Daemon, mobile Daten ( Senden einer Position oder das Hochladen eines Fotos) einzuschalten und danach wieder auszuschalten. Greift nicht im WLAN oder aktiviertem Roaming.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="820"/>
+        <source>OpenStreetMap needs no key: tap the map to zoom and pan. Optional: with a free Geoapify API key the map tiles come from Geoapify instead of the volunteer-run OpenStreetMap servers. Advantages: your own free quota (relieves the public OpenStreetMap servers), up to one zoom level closer and a different map style.</source>
+        <translation>OpenStreetMap braucht keinen Schlüssel: Karte antippen zum Zoomen und Verschieben. Optional: Mit einem kostenlosen API-Schlüssel von Geoapify kommen die Kartenkacheln von Geoapify statt von den ehrenamtlich betriebenen OpenStreetMap-Servern. Vorteile: eigenes kostenloses Kontingent (entlastet die öffentlichen OpenStreetMap-Server), bis zu eine Zoomstufe näher und ein anderer Kartenstil.</translation>
     </message>
 </context>
 </TS>

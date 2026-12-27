@@ -23,7 +23,16 @@ After the next GPS fix of the other device, it will appear on your map.
 The main page has two tabs, "Map" and "Devices". Switch between them with the tab bar at the bottom of the screen or by swiping. If the background service is not installed, a hint banner above the tab bar leads you to the settings, where you can install it. Tap the cross to hide the banner.
 
 The Map tab displays a map view where you can see the location of your device and other devices which you added in the tab "Devices".
-The default OpenStreetMap map is NOT interactive. With a Geoapify tile server key (optional — free account at [geoapify.com](https://www.geoapify.com) needed, see [Settings → Map](#map)) you can tap the map to open a full-screen interactive map (zoom and scroll).
+Devices are shown as pins with their initials; an own device is drawn in the highlight colour, a position older than one hour is faded. Pins that would overlap are combined into one pin with the number of devices.
+
+Tap the map to open the full-screen interactive map (zoom and pan, no API key needed). Tapping a pin on the Map tab opens it directly on that device. On the full-screen map:
+
+- Tap a pin to see the device's info card: last fix time and age, battery and accuracy (also drawn as a circle around the pin).
+- "Update position" in the info card requests a fresh fix: a GPS command for another device, a local fix for this device. Not shown if GPS is hidden for that device, greyed if its commands are not usable (PIN missing or wrong, no response).
+- Tap a combined pin to zoom in until the devices separate. If they are too close for that, a list lets you pick the device.
+- The bar at the bottom lists all devices; tap one to jump to it. "Show all" fits every device into view.
+
+On the Devices tab, tap a device (outside its command buttons) or choose "Show on map" in its long-press menu to open the map on that device.
 
 ### Map-Page - Pull-Down Menu
 
@@ -206,8 +215,8 @@ If TOTP is not available, backup codes can be used for authentication instead. E
 
 ### Map
 
-- Tile provider: Choose between "OpenStreetMap (no key needed)" (static map) and "OpenStreetMap Geoapify".
-- Geoapify API key: Your personal Geoapify key for the map view. This is optional, but required for the full-screen interactive (zoomable) map.
+- Tile provider: Choose between "OpenStreetMap (no key needed)" and "OpenStreetMap Geoapify". Both offer the full-screen interactive map.
+- Geoapify API key: Optional personal Geoapify key. The tiles then come from Geoapify instead of the volunteer-run OpenStreetMap servers: your own free quota (relieves the public OSM servers), up to one zoom level closer and a different map style. Map tiles are cached on the device (`~/.cache/QtLocation`); nothing is downloaded in advance.
 
 <div class="row">
   <img src="images/settings-view-10.png" alt="Settings - Map" width="200">

@@ -71,6 +71,14 @@ SilicaListView {
         return iso.substr(0, 10) + " " + iso.substr(11, 5);
     }
 
+    function showOnMap(deviceId, lastTime) {
+        if (lastTime === "") {
+            feedback.show(qsTr("No position for this device yet"));
+            return;
+        }
+        pageStack.push(Qt.resolvedUrl("FullMapPage.qml"), { focusDeviceId: deviceId });
+    }
+
     // True when the user hid `cmd` for this device (CSV from the backend).
     function isHidden(hiddenCsv, cmd) {
         return hiddenCsv !== "" && hiddenCsv.split(",").indexOf(cmd) >= 0;
@@ -115,6 +123,14 @@ SilicaListView {
         contentHeight: frame.height + 2 * Theme.paddingSmall
         // Own device: edit the label only. Remote devices: full menu.
         menu: (isOwn === 1) ? ownMenuComponent : contextMenuComponent
+        // Tap on the tile (not on its command row): show the device on the
+        // interactive map, zoomed in. Only once it has a position.
+        onClicked: {
+            var p = mapToItem(buttonRow, mouse.x, mouse.y);
+            if (buttonRow.visible && p.y >= 0 && p.y <= buttonRow.height)
+                return;
+            list.showOnMap(deviceId, lastTime);
+        }
 
         Rectangle {
             id: frame
@@ -229,6 +245,11 @@ SilicaListView {
             id: ownMenuComponent
             ContextMenu {
                 MenuItem {
+                    text: qsTr("Show on map")
+                    enabled: lastTime !== ""
+                    onClicked: list.showOnMap(deviceId, lastTime)
+                }
+                MenuItem {
                     text: qsTr("Edit")
                     // Own device: id is read-only, no PIN field (managed in Settings).
                     onClicked: pageStack.push(Qt.resolvedUrl("AddDevicePage.qml"),
@@ -240,6 +261,11 @@ SilicaListView {
         Component {
             id: contextMenuComponent
             ContextMenu {
+                MenuItem {
+                    text: qsTr("Show on map")
+                    enabled: lastTime !== ""
+                    onClicked: list.showOnMap(deviceId, lastTime)
+                }
                 MenuItem {
                     text: qsTr("Photo (front camera)")
                     visible: !list.isHidden(hiddenCommands, "CAMERA")

@@ -172,7 +172,7 @@
 <context>
     <name>DevicesView</name>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="168"/>
+        <location filename="../qml/pages/DevicesView.qml" line="184"/>
         <source>Commands</source>
         <translation>Kommandon</translation>
     </message>
@@ -192,148 +192,159 @@
         <translation>Uppdatera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="87"/>
+        <location filename="../qml/pages/DevicesView.qml" line="95"/>
         <source>Could not send %1: %2</source>
         <translation>Lunde inte skicka %1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="100"/>
+        <location filename="../qml/pages/DevicesView.qml" line="108"/>
         <source>%1 sent</source>
         <translation>%1 skickat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="99"/>
+        <location filename="../qml/pages/DevicesView.qml" line="107"/>
         <source>%1 acknowledged</source>
         <translation>%1 erkänt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="102"/>
+        <location filename="../qml/pages/DevicesView.qml" line="110"/>
         <source>%1 failed: wrong PIN</source>
         <translation>%1 misslyckades: Fel PIN-kod</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="103"/>
+        <location filename="../qml/pages/DevicesView.qml" line="111"/>
         <source>%1 disabled on target</source>
         <translation>%1 avaktiverat på målet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="106"/>
+        <location filename="../qml/pages/DevicesView.qml" line="114"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="139"/>
+        <location filename="../qml/pages/DevicesView.qml" line="155"/>
         <source>(this device)</source>
         <translation>(denna enhet)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="151"/>
+        <location filename="../qml/pages/DevicesView.qml" line="167"/>
         <source>no PIN set</source>
         <translation>ingen PIN-kod angiven</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="152"/>
+        <location filename="../qml/pages/DevicesView.qml" line="168"/>
         <source>wrong PIN</source>
         <translation>fel PIN-kod</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="153"/>
+        <location filename="../qml/pages/DevicesView.qml" line="169"/>
         <source>no response (check device id)</source>
         <translation>inget svar (kolla enhets-ID)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="150"/>
+        <location filename="../qml/pages/DevicesView.qml" line="166"/>
         <source>Device deleted and not reachable anymore</source>
         <translation>Enheten har raderats och kan inte längre nås</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="98"/>
+        <location filename="../qml/pages/DevicesView.qml" line="76"/>
+        <source>No position for this device yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="106"/>
         <source>DELETE confirmed: device wiped</source>
         <translation>BORTTAGNING bekräftad: Enheten har raderats</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="104"/>
+        <location filename="../qml/pages/DevicesView.qml" line="112"/>
         <source>%1: no response</source>
         <translation>%1: Inget svar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="154"/>
+        <location filename="../qml/pages/DevicesView.qml" line="170"/>
         <source>no data yet</source>
         <translation>Ingen data ännu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="190"/>
+        <location filename="../qml/pages/DevicesView.qml" line="206"/>
         <source>GPS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>RING</source>
         <translation>RING</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="199"/>
+        <location filename="../qml/pages/DevicesView.qml" line="215"/>
         <source>STOP</source>
         <translation>STOPP</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="209"/>
+        <location filename="../qml/pages/DevicesView.qml" line="225"/>
         <source>LOCK</source>
         <translation>LÅS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="216"/>
+        <location filename="../qml/pages/DevicesView.qml" line="232"/>
         <source>CAMERA</source>
         <translation>KAMERA</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="244"/>
+        <location filename="../qml/pages/DevicesView.qml" line="248"/>
+        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <source>Show on map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DevicesView.qml" line="270"/>
         <source>Photo (front camera)</source>
         <translation>Photo (frontkamera)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="232"/>
-        <location filename="../qml/pages/DevicesView.qml" line="250"/>
+        <location filename="../qml/pages/DevicesView.qml" line="253"/>
+        <location filename="../qml/pages/DevicesView.qml" line="276"/>
         <source>Edit</source>
         <translation>Redigera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="256"/>
+        <location filename="../qml/pages/DevicesView.qml" line="282"/>
         <source>Wipe device (DELETE)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="265"/>
+        <location filename="../qml/pages/DevicesView.qml" line="291"/>
         <source>Unpair device</source>
         <translation>Ta bort ihopparning</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="269"/>
+        <location filename="../qml/pages/DevicesView.qml" line="295"/>
         <source>Unpairing</source>
         <translation>Tar bort ihopparning</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="279"/>
+        <location filename="../qml/pages/DevicesView.qml" line="305"/>
         <source>No devices</source>
         <translation>Inga enheter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="280"/>
+        <location filename="../qml/pages/DevicesView.qml" line="306"/>
         <source>Pull down to add a device</source>
         <translation>Dra neråt för att lägga till en enhet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="148"/>
+        <location filename="../qml/pages/DevicesView.qml" line="164"/>
         <source>Last GPS FIX: %1</source>
         <translation>Senaste GPS-FIX: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="101"/>
+        <location filename="../qml/pages/DevicesView.qml" line="109"/>
         <source>%1 queued until reconnect</source>
         <translation>%1 är köad till efter återanslutning</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DevicesView.qml" line="105"/>
+        <location filename="../qml/pages/DevicesView.qml" line="113"/>
         <source>Could not send %1: no connection</source>
         <translation>Kunde inte skicka %1: Ingen anslutning</translation>
     </message>
@@ -341,7 +352,117 @@
 <context>
     <name>FullMapPage</name>
     <message>
-        <location filename="../qml/pages/FullMapPage.qml" line="68"/>
+        <location filename="../qml/pages/FullMapPage.qml" line="114"/>
+        <source>Requesting position…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="121"/>
+        <source>Could not send: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="134"/>
+        <source>Position updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="150"/>
+        <source>No new position received</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="162"/>
+        <source>Device is determining its position…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="163"/>
+        <source>Request sent, waiting for the device…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="164"/>
+        <source>No connection, request queued</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="165"/>
+        <source>No connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="166"/>
+        <source>Wrong PIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="167"/>
+        <source>GPS is disabled on the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="168"/>
+        <source>No response from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="178"/>
+        <source>No GPS fix</source>
+        <translation type="unfinished">Ingen GPS-fix</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="196"/>
+        <source>just now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="197"/>
+        <source>%1 min ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="198"/>
+        <source>%1 h ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="199"/>
+        <source>%1 d ago</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="207"/>
+        <source>Battery %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="209"/>
+        <source>± %1 m</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="268"/>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="319"/>
+        <source>(this device)</source>
+        <translation type="unfinished">(denna enhet)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="351"/>
+        <source>Update position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="378"/>
+        <source>%1 devices at this spot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FullMapPage.qml" line="477"/>
         <source>Map module not available</source>
         <translation>Kartmodul ej tillgänglig</translation>
     </message>
@@ -367,77 +488,77 @@
 <context>
     <name>MapView</name>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="32"/>
+        <location filename="../qml/pages/MapView.qml" line="28"/>
         <source>Settings</source>
         <translation>Inställningar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="187"/>
+        <location filename="../qml/pages/MapView.qml" line="151"/>
         <source>Tap the map to explore</source>
         <translation>Tryck på kartan för att utforska</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="36"/>
+        <location filename="../qml/pages/MapView.qml" line="32"/>
         <source>Update map</source>
         <translation>Uppdatera kartan</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="132"/>
+        <location filename="../qml/pages/MapView.qml" line="91"/>
         <source>No GPS fix</source>
         <translation>Ingen GPS-fix</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="249"/>
+        <location filename="../qml/pages/MapView.qml" line="215"/>
         <source>Internet connection not available</source>
         <translation>Internetanslutning ej tillgänglig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="250"/>
+        <location filename="../qml/pages/MapView.qml" line="216"/>
         <source>GPS not available</source>
         <translation>GPS ej tillgänglig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="264"/>
+        <location filename="../qml/pages/MapView.qml" line="230"/>
         <source>No location yet</source>
         <translation>Ingen platsangivelse ännu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="265"/>
+        <location filename="../qml/pages/MapView.qml" line="231"/>
         <source>Pull down and tap &apos;Update map&apos;</source>
         <translation>Dra neråt och tryck &quot;Uppdatera kartan&quot;</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="204"/>
+        <location filename="../qml/pages/MapView.qml" line="167"/>
         <source>Map module not available</source>
         <translation>Kartmodul ej tillgänglig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="212"/>
+        <location filename="../qml/pages/MapView.qml" line="175"/>
         <source>Install QtLocation on the device to show the map. Device positions are still listed on the Devices tab.</source>
         <translation>Installera QtLocation på enheten för att visa kartan. Enheternas positioner visas fortfarande under fliken Enheter.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="127"/>
+        <location filename="../qml/pages/MapView.qml" line="86"/>
         <source>No GPS fix yet — Retry at next refresh time</source>
         <translation>Ingen GPS-signal än — Försök igen vid nästa uppdatering</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="129"/>
+        <location filename="../qml/pages/MapView.qml" line="88"/>
         <source>GPS is disabled</source>
         <translation>GPS är inaktiverat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="131"/>
+        <location filename="../qml/pages/MapView.qml" line="90"/>
         <source>GPS error</source>
         <translation>GPS-fel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="128"/>
+        <location filename="../qml/pages/MapView.qml" line="87"/>
         <source>No GPS module available</source>
         <translation>Ingen GPS-modul tillgänglig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MapView.qml" line="130"/>
+        <location filename="../qml/pages/MapView.qml" line="89"/>
         <source>GPS reader library unavailable</source>
         <translation>GPS-läsarens bibliotek är inte tillgängligt</translation>
     </message>
@@ -697,51 +818,51 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="820"/>
-        <source>The standard OpenStreetMap is not zoomable but you can create a free account at Geoapify to get a free API key for a zoomable map. The key is optional, but without it the map will not be zoomable.</source>
-        <translation>Standardversionen av OpenStreetMap går inte att zooma i, men du kan skapa ett gratis konto på Geoapify för att få en gratis API-nyckel som gör det möjligt att zooma på kartan. Nyckeln är valfri, men utan den går det inte att zooma på kartan.</translation>
+        <source>OpenStreetMap needs no key: tap the map to zoom and pan. Optional: with a free Geoapify API key the map tiles come from Geoapify instead of the volunteer-run OpenStreetMap servers. Advantages: your own free quota (relieves the public OpenStreetMap servers), up to one zoom level closer and a different map style.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="827"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="828"/>
         <source>Tile provider</source>
         <translation>Kartleverantör</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="831"/>
         <source>OpenStreetMap Geoapify</source>
         <translation>OpenStreetMap Geoapify</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="836"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="837"/>
         <source>Geoapify API key (optional)</source>
         <translation>Geoapify API-nyckel (valfri)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="843"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="844"/>
         <source>About</source>
         <translation>Om</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="857"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="858"/>
         <source>App Version</source>
         <translation>Appversion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="885"/>
         <source>Report a bug or request a feature</source>
         <translation>Rapportera ett fel eller be om en funktion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="940"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="941"/>
         <source>Code Repository</source>
         <translation>Kodförråd</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="829"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="830"/>
         <source>OpenStreetMap (no key needed)</source>
         <translation>OpenStreetMap (ingen nyckel behövs)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="968"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="969"/>
         <source>User Manual</source>
         <translation>Användarmanual</translation>
     </message>
@@ -781,7 +902,7 @@
         <translation>Tillåt kommandot GPS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="912"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
         <source>Add a translation</source>
         <translation>Lägg till en översättning</translation>
     </message>
