@@ -40,6 +40,8 @@ import os
 import sys
 import time
 
+from notification_translations import N_
+
 log = logging.getLogger("fmd.mobiledata")
 
 CONNMAN = "net.connman"
@@ -279,7 +281,7 @@ def enable_if_needed(allowed, timeout=ONLINE_TIMEOUT_S, bus=None):
             return s
         path, props = data_service(bus)
         if path is None:
-            s.note = "Mobile data not available"
+            s.note = N_("Mobile data not available")
             return s
         s.service = path
         if bool(props.get("AutoConnect", False)):
@@ -287,7 +289,7 @@ def enable_if_needed(allowed, timeout=ONLINE_TIMEOUT_S, bus=None):
             return s
         if bool(props.get("Roaming", False)):
             log.info("mobile data: off and roaming, not enabling (%s)", path)
-            s.note = "Mobile data is off (roaming, not enabled)"
+            s.note = N_("Mobile data is off (roaming, not enabled)")
             return s
         log.info("mobile data: off; enabling temporarily (%s)", path)
         t0 = time.monotonic()
@@ -298,11 +300,11 @@ def enable_if_needed(allowed, timeout=ONLINE_TIMEOUT_S, bus=None):
         s.online = _wait_online(bus, path, timeout)
         log.info("mobile data: %s after %.1fs",
                  "usable" if s.online else "NOT usable", time.monotonic() - t0)
-        s.note = ("Mobile data was off, enabled temporarily" if s.online
-                  else "Mobile data was off, enabled but no connection")
+        s.note = (N_("Mobile data was off, enabled temporarily") if s.online
+                  else N_("Mobile data was off, enabled but no connection"))
     except Exception as exc:
         log.error("mobile data: enabling failed: %s", exc)
-        s.note = "Mobile data could not be enabled"
+        s.note = N_("Mobile data could not be enabled")
     return s
 
 

@@ -6,7 +6,8 @@ Listens on two channels and executes remote-control commands:
 
   * MQTT  -- subscribes fmd/<own>/cmd, verifies the command-bound HMAC token
              (secret = own PIN), executes, and replies on fmd/<own>/cmd/ack.
-  * SMS   -- via ofono (sms_command_listener); whitelist + TOTP/backup code.
+  * SMS   -- via ofono (sms_command_listener); SMS PIN, TOTP or backup code
+             (fmd/auth.py), optionally limited to a sender whitelist.
 
 Commands: RING, LOCK, GPS, CAMERA, DELETE. Each is gated by its feature toggle
 in Settings; a disabled feature yields result "disabled". Every executed action
@@ -38,23 +39,16 @@ import time
 # Make sibling modules + the fmd package importable regardless of CWD.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fmd import db, devices, gpsstore, runtime, settings, tokens
+from fmd import (auth, devices, features, gpsstore, migrations, runtime, settings,
+                 tokens)
 import fixed_location
+import notification_translations
 import location_control
 import mqtt_client
 import notify
+from notification_translations import _t
 
 log = logging.getLogger("fmd.daemon.cmd")
-
-# Map each command to the settings switch that enables it.
-_FEATURE_KEY = {
-    "RING": settings.RING_ENABLED,
-    "STOP_RING": settings.RING_ENABLED,  # stopping a ring uses the same toggle
-    "LOCK": settings.LOCK_ENABLED,
-    "DELETE": settings.DELETE_ENABLED,
-    "CAMERA": settings.CAMERA_ENABLED,
-    "GPS": settings.SMS_GPS_ENABLED
-}
 
 # If ANY of these is on, the daemon listens (MQTT and/or SMS channel);
 # otherwise it idles. Must match the UI's expectation (api.get_daemon_status).
@@ -169,7 +163,7 @@ def _fmt_accuracy(acc):
     try:
         return "+/-%d m" % round(float(acc))
     except (TypeError, ValueError):
-        return "accuracy unknown"
+        return _t("accuracy unknown")
 
 
 def _shorten(text, limit=80):
@@ -282,8 +276,7 @@ class CommandExecutor(object):
         return own.get("pin") if own else None
 
     def feature_enabled(self, cmd):
-        key = _FEATURE_KEY.get(cmd)
-        return bool(key and settings.get_bool(key))
+        return features.enabled(cmd)
 
     def publish_ack(self, cmd, result):
         """Publish {cmd, result} on fmd/<own>/cmd/ack (also for local/SMS actions).
@@ -340,19 +333,23 @@ class CommandExecutor(object):
     def _do_ring(self):
         import ring_control
         ok = ring_control.ring()
-        notify.notify("Find My Device", "RING activated remotely")
+        notify.notify_event("ring", "RING activated remotely")
         return "ok" if ok else "error"
 
     def _do_stop_ring(self):
         import ring_control
         ring_control.stop_current()
-        notify.notify("Find My Device", "RING stopped remotely")
+        notify.notify_event("stop-ring", "RING stopped remotely")
         return "ok"
 
     def _do_lock(self):
         import lock_control
         result = lock_control.lock()
-        notify.notify("Find My Device", "Device locked remotely (%s)" % (result or "failed"))
+        if result:
+            notify.notify_event("lock", "Device locked remotely ({method})",
+                                {"method": result})
+        else:
+            notify.notify_event("lock", "Device could not be locked remotely")
         return "ok" if result else "error"
 
     def _do_gps(self, channel, sender):
@@ -386,14 +383,14 @@ class CommandExecutor(object):
                 enabled = location_control.wait_until_enabled()
                 log.info("GPS command: location enabled=%s", enabled)
                 time.sleep(3)   # allow the provider to start before the fix
-                loc_note = ("Location services were off, enabled automatically"
+                loc_note = (_t("Location services were off, enabled automatically")
                             if why == "off" else
-                            "GPS positioning was off, enabled automatically")
+                            _t("GPS positioning was off, enabled automatically"))
             elif why == "off":
                 log.info("GPS command: location disabled and auto-enable off; "
                          "skipping fix")
-                loc_note = ("Location services are off "
-                            "(auto-enable not allowed in Settings)")
+                loc_note = _t("Location services are off "
+                              "(auto-enable not allowed in Settings)")
                 try_fix = False
         try:
             import gps_reader
@@ -424,8 +421,7 @@ class CommandExecutor(object):
                 "accuracy": fixed_location.ACCURACY_M,
                 "battery": battery, "source": "wifi",
             }
-            msg = ("GPS location requested remotely\nConnected to configured "
-                   "WiFi, sent fixed coordinates")
+            lines = [_t("Connected to configured WiFi, sent fixed coordinates")]
         elif fix and fix.success:
             lat, lon, fix_dt = fix.lat, fix.lon, fix.timestamp_local
             gpsstore.store_fix(own_id, fix.timestamp_utc, fix.timestamp_local,
@@ -439,8 +435,9 @@ class CommandExecutor(object):
                 "speed": fix.speed, "accuracy": fix.accuracy_h,
                 "battery": battery, "source": "live",
             }
-            msg = "GPS location requested remotely\nCurrent fix %s (%s)" % (
-                fix.timestamp_local, _fmt_accuracy(fix.accuracy_h))
+            lines = [_t("Current fix {time} ({accuracy})",
+                        time=fix.timestamp_local,
+                        accuracy=_fmt_accuracy(fix.accuracy_h))]
         else:
             # Fall back to the last DB position, on every channel. It keeps its
             # original timestamp, so the receiver can tell it is not fresh.
@@ -457,31 +454,31 @@ class CommandExecutor(object):
                 }
                 log.info("no current fix; using last fix from DB (%s)",
                          last["timestamp_local"])
-                msg = ("GPS location requested remotely\nNo current fix, "
-                       "last fix from DB (%s)" % last["timestamp_local"])
+                lines = [_t("No current fix, last fix from DB ({time})",
+                            time=last["timestamp_local"])]
             else:
                 log.warning("no current fix and no stored position")
-                msg = ("GPS location requested remotely\nNo current fix and "
-                       "no stored position, nothing sent")
+                lines = [_t("No current fix and no stored position, nothing sent")]
 
         if loc_note:
-            msg += "\n" + loc_note
+            lines.append(loc_note)
         if payload is not None and settings.get_bool(settings.MQTT_ENABLED):
             with _mobile_data() as md:
                 published = self._publish_location(own_id, payload)
-            msg += ("\nSent via MQTT" if published
-                    else "\nMQTT publish failed")
+            lines.append(_t("Sent via MQTT") if published
+                         else _t("MQTT publish failed"))
             if md.note:
-                msg += "\n" + md.note
+                lines.append(_t(md.note))
         if channel == "sms" and sender:
             sent = self._reply_gps_sms(sender, lat, lon, fix_dt,
                                        None if fix_dt else self._db_time(own_id))
             # Sent SMS do not show in the Messages history (raw ofono bypasses
             # commhistory), so record the reply in the notification instead.
-            msg += ("\nReply sent by SMS to %s" % sender if sent
-                    else "\nSMS reply to %s failed" % sender)
+            lines.append(_t("Reply sent by SMS to {sender}", sender=sender) if sent
+                         else _t("SMS reply to {sender} failed", sender=sender))
 
-        notify.notify("Find My Device", msg)
+        notify.notify_event("gps", "GPS location requested remotely",
+                            extra_lines=lines)
         return "ok" if (lat is not None) else "error"
 
     def _do_camera(self, arg):
@@ -496,9 +493,10 @@ class CommandExecutor(object):
         if not (url and user):
             log.warning("camera: WebDAV credentials not set")
             self._reason = "webdav credentials not set"
-            notify.notify("Find My Device",
-                          "Photo (%s camera) requested remotely\n"
-                          "Not taken: WebDAV upload is not configured" % which)
+            notify.notify_event(
+                "camera", "Photo ({camera} camera) requested remotely",
+                {"camera": which},
+                extra_lines=[_t("Not taken: WebDAV upload is not configured")])
             return "error"
         import camera_capture
         from fmd import paths
@@ -509,9 +507,11 @@ class CommandExecutor(object):
         if not res.success:
             log.error("camera capture failed: %s", res.error)
             self._reason = "capture: %s" % res.error
-            notify.notify("Find My Device",
-                          "Photo (%s camera) requested remotely\n"
-                          "Capture failed: %s" % (which, _shorten(res.error)))
+            notify.notify_event(
+                "camera", "Photo ({camera} camera) requested remotely",
+                {"camera": which},
+                extra_lines=[_t("Capture failed: {error}",
+                                error=_shorten(res.error))])
             return "error"
         dav_url = url.rstrip("/") + "/" + fname
         with _mobile_data() as md:
@@ -521,20 +521,21 @@ class CommandExecutor(object):
             # Judged while a temporarily enabled connection is still up.
             online = uploaded or _network_online()
             net_state = _network_state()
-        data_note = ("\n" + md.note) if md.note else ""
+        data_note = [_t(md.note)] if md.note else []
         if uploaded:
-            notify.notify("Find My Device",
-                          "Photo (%s camera) captured remotely\nUploaded%s"
-                          % (which, data_note))
+            notify.notify_event(
+                "camera", "Photo ({camera} camera) captured remotely",
+                {"camera": which}, extra_lines=[_t("Uploaded")] + data_note)
             return "ok"
         self._reason = "upload failed (network: %s)" % net_state
         pending = self._park_for_retry(out_path)
-        notify.notify("Find My Device",
-                      "Photo (%s camera) captured remotely\nUpload failed (%s); "
-                      "stored on the device%s%s" % (
-                          which, "no network" if not online else "server error",
-                          ", will retry automatically" if pending else "",
-                          data_note))
+        lines = [_t("Upload failed (server error); stored on the device") if online
+                 else _t("Upload failed (no network); stored on the device")]
+        if pending:
+            lines.append(_t("The upload will be retried automatically"))
+        notify.notify_event(
+            "camera", "Photo ({camera} camera) captured remotely",
+            {"camera": which}, extra_lines=lines + data_note)
         return "error"
 
     # -- pending photo uploads --
@@ -618,12 +619,12 @@ class CommandExecutor(object):
                 except OSError:
                     pass
             log.info("camera: pending upload of %s done", fname)
-            notify.notify("Find My Device",
-                          "Photo %s\nUploaded (delayed)" % fname)
+            notify.notify_event("camera-upload", "Photo {file} uploaded (delayed)",
+                                {"file": fname})
 
     def _do_delete(self):
         """Wipe user data, then reboot via the root priv service (queued request)."""
-        notify.notify("Find My Device", "REMOTE WIPE started")
+        notify.notify_event("delete", "REMOTE WIPE started")
         log.warning("DELETE: wiping user data now")
         home = os.path.realpath(os.path.expanduser("~"))
         if not home.startswith("/home/"):
@@ -884,6 +885,32 @@ class _ConnmanWatcher(object):
             return None
 
 
+def _notify_auth_result(channel, cmd, sender, result):
+    """Tell the owner how the code check of a command ended."""
+    params = {"cmd": cmd, "sender": sender, "channel": channel}
+    if result.ok:
+        # DELETE wipes the phone right away, nobody could act on a hint.
+        if result.method == auth.METHOD_SMS_PIN and cmd != "DELETE":
+            notify.notify_event(
+                "pin-used", "{cmd} requested by {sender} via {channel} PIN – "
+                "change your PIN now?", params, open_target="sms-pin")
+        return
+    if result.reason == auth.REASON_DISABLED:
+        return   # no code was checked
+    if result.just_locked:
+        notify.notify_event(
+            "pin-locked", "SMS PIN locked after {count} wrong attempts. "
+            "Unlock it in Radar.",
+            {"count": auth.SMS_PIN_MAX_FAILURES}, open_target="sms-pin",
+            replaces_key="pin-locked")
+    if result.reason == auth.REASON_LOCKED:
+        notify.notify_rejected(
+            channel, "Rejected {cmd} from {sender} (PIN locked)", params)
+    else:
+        notify.notify_rejected(
+            channel, "Rejected {cmd} from {sender} (wrong code)", params)
+
+
 def _run_active_phase(own_id, generation):
     """Bring up MQTT + SMS listeners and serve until settings change or shutdown.
 
@@ -899,6 +926,7 @@ def _run_active_phase(own_id, generation):
     # ~30s (two CONNACK waits), and a heartbeat older than HEARTBEAT_FRESH_S
     # makes the UI report the daemon as stopped.
     runtime.write_heartbeat("cmd", "active", DAEMON_VERSION, generation)
+    notification_translations.load()   # follows a changed system language with the next settings save
 
     executor = CommandExecutor(own_id=own_id)
     worker = _CommandWorker(executor)
@@ -921,7 +949,8 @@ def _run_active_phase(own_id, generation):
         if not tokens.verify_command_token(pin, cmd, arg, token):
             log.warning("MQTT command %s: token verification FAILED", cmd)
             worker.submit_ack(cmd, "auth_failed")
-            notify.notify("Find My Device", "Rejected %s (wrong PIN)" % cmd)
+            notify.notify_rejected("MQTT", "Rejected {cmd} (wrong PIN)",
+                                   {"cmd": cmd})
             return
         log.info("MQTT command %s authorized -> queued", cmd)
         worker.submit(cmd, arg, channel="mqtt")
@@ -954,21 +983,9 @@ def _run_active_phase(own_id, generation):
 
     # --- SMS command channel ----------------------------------------------
     def sms_authorize(cmd, arg, code, sender):
-        cmd = (cmd or "").upper()
-        if not settings.get_bool(settings.SMS_REMOTE_ENABLED):
-            log.warning("SMS remote control disabled in settings")
-            return False
-        if not executor.feature_enabled(cmd):
-            log.warning("SMS %s rejected: feature disabled (no code consumed)", cmd)
-            return False
-        # Consumes a backup code only on success; TOTP is non-destructive.
-        if tokens.verify_sms_code(code):
-            return True
-        # Only whitelisted senders get this far, so this cannot be used to
-        # flood the owner with notifications from arbitrary numbers.
-        notify.notify("Find My Device",
-                      "Rejected %s from %s (wrong TOTP/backup code)" % (cmd, sender))
-        return False
+        result = auth.authorize("sms", cmd, code, sender)
+        _notify_auth_result("SMS", (cmd or "").upper(), sender, result)
+        return result.ok
 
     def sms_on_command(cmd, arg, sender):
         # Runs on the GLib main loop (D-Bus signal): enqueue only, a GPS fix
@@ -979,12 +996,13 @@ def _run_active_phase(own_id, generation):
     sms_listener = None
     try:
         from sms_command_listener import SmsCommandListener
-        whitelist = [s.strip() for s in
-                     (settings.get(settings.SMS_WHITELIST) or "").splitlines()
-                     if s.strip()]
+        whitelist = None   # any sender
+        if settings.get_bool(settings.SMS_WHITELIST_ENABLED):
+            whitelist = [s.strip() for s in
+                         (settings.get(settings.SMS_WHITELIST) or "").splitlines()
+                         if s.strip()]
         sms_listener = SmsCommandListener(whitelist, sms_authorize, sms_on_command)
         sms_listener.start()
-        log.info("SMS command channel started (whitelist size %d)", len(whitelist))
     except Exception as exc:
         # None, so "serving (..., SMS off)" below tells the truth.
         sms_listener = None
@@ -993,8 +1011,9 @@ def _run_active_phase(own_id, generation):
                 and not _sms_failure_notified.is_set():
             # Once per process: listeners are rebuilt on every settings save.
             _sms_failure_notified.set()
-            notify.notify("Find My Device",
-                          "SMS remote control is not working (%s)" % exc)
+            notify.notify_event("sms-channel",
+                                "SMS remote control is not working ({error})",
+                                {"error": exc}, open_target="status")
 
     # --- network handover watcher (event-driven, no polling) --------------
     connman_watcher = _ConnmanWatcher(lambda: mqtt)
@@ -1154,7 +1173,7 @@ def main():
     _install_dbus_mainloop()
     DAEMON_VERSION = runtime.read_version_file(VERSION_FILE)
 
-    db.init_schema()
+    migrations.prepare()
     own = devices.ensure_own_device()
     own_id = own["device_id"]
     log.info("command daemon started (version %s)", DAEMON_VERSION or "?")

@@ -34,7 +34,7 @@ import time
 # Make sibling modules + the fmd package importable regardless of CWD.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fmd import db, devices, gpsstore, runtime, settings
+from fmd import devices, gpsstore, migrations, runtime, settings
 import fixed_location
 import location_control
 import mqtt_client
@@ -303,7 +303,7 @@ class GpsDaemon(object):
             self._pending = (own_id, payload)
 
     def run(self):
-        db.init_schema()
+        migrations.prepare()
         devices.ensure_own_device()
         log.info("GPS daemon started (version %s)", DAEMON_VERSION or "?")
         # Undo mobile data an interrupted publish left switched on.

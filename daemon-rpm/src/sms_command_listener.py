@@ -5,8 +5,8 @@ sms_command_listener.py -- Incoming-SMS remote control for harbour-find-my-devic
 
 Distilled from the SMS spike. Listens for incoming SMS via the ofono D-Bus
 signal org.ofono.MessageManager -> IncomingMessage (and ImmediateMessage),
-applies the two-factor check (sender whitelist + one-time code) and hands valid
-commands to a callback. Auth and execution are pluggable so this module stays
+checks the sender whitelist (if the user switched it on) and the code, and hands
+valid commands to a callback. Auth and execution are pluggable so this module stays
 free of DB / secret handling.
 
 CONFIRMED ON DEVICE
@@ -19,7 +19,7 @@ REQUIREMENTS (RPM): python3-dbus, python3-gobject
 COMMAND FORMAT (SMS body):
     KEYWORD [front|back] CODE
   e.g. "CAMERA front 123456", "LOCK 123456", "RING 123456", "DELETE 123456"
-  CODE is a TOTP one-time code or a one-time backup code (see SMS_NOTES.md).
+  CODE is the SMS PIN, a TOTP code or a one-time backup code (see fmd/auth.py).
 
 INTEGRATION
   The command daemon should run a GLib main loop (D-Bus needs one). Create the
@@ -27,7 +27,7 @@ INTEGRATION
   network thread alongside.
 
     listener = SmsCommandListener(
-        allowed_senders=["+491523123456"],
+        allowed_senders=["+491523123456"],   # None = any sender
         authorize=my_authorize,        # (cmd, arg, code, sender) -> bool
         on_command=my_execute)         # (cmd, arg, sender) -> None
     listener.start()
@@ -124,9 +124,10 @@ def verify_totp(secret_b32, code, step=30, digits=6, window=1):
 class SmsCommandListener:
     """Subscribes to ofono incoming-SMS signals and dispatches valid commands.
 
-    allowed_senders : iterable of phone numbers (any format).
+    allowed_senders : iterable of phone numbers (any format); None = whitelist
+                      off, any sender. An empty list blocks everybody.
     authorize       : callable(cmd, arg, code, sender) -> bool. Should verify
-                      the one-time code (TOTP / backup) AND that the requested
+                      the code AND that the requested
                       feature is enabled in settings. Whitelist is checked here
                       before authorize is called.
     on_command      : callable(cmd, arg, sender) -> None. Executes the action.
@@ -135,7 +136,7 @@ class SmsCommandListener:
 
     def __init__(self, allowed_senders, authorize, on_command,
                  match_digits=9):
-        self._allowed = list(allowed_senders or [])
+        self._allowed = None if allowed_senders is None else list(allowed_senders)
         self._authorize = authorize
         self._on_command = on_command
         self._match_digits = match_digits
@@ -152,7 +153,9 @@ class SmsCommandListener:
                 dbus_interface=OFONO_MM_IFACE,
                 signal_name=signal)
             self._receivers.append(r)
-        log.info("SMS listener started (whitelist entries: %d)", len(self._allowed))
+        log.info("SMS listener started (whitelist %s)",
+                 "off" if self._allowed is None
+                 else "entries: %d" % len(self._allowed))
 
     def run(self):
         """Convenience: start() plus a blocking GLib main loop."""
@@ -185,7 +188,8 @@ class SmsCommandListener:
         text = str(message)
         log.info("incoming SMS (%s) from %s", signal_name, sender)
 
-        if not sender_allowed(sender, self._allowed, self._match_digits):
+        if self._allowed is not None and not sender_allowed(
+                sender, self._allowed, self._match_digits):
             log.warning("sender %s not in whitelist -> ignored", sender)
             return
 
@@ -220,12 +224,10 @@ def _main(argv=None):
         level=getattr(logging, args.log_level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    allow = args.allow or ["*"]  # '*' sentinel = allow all in test mode
-
     def authorize(cmd, arg, code, sender):
         if args.totp_secret:
             ok = verify_totp(args.totp_secret, code)
-            log.info("TOTP check for code=%s -> %s", code, ok)
+            log.info("TOTP check -> %s", ok)
             return ok
         log.info("no --totp-secret given: treating code as valid (TEST ONLY)")
         return True
@@ -234,16 +236,10 @@ def _main(argv=None):
         log.info("WOULD EXECUTE: cmd=%s arg=%s from=%s (monitor mode, no action)",
                  cmd, arg, sender)
 
-    senders = [] if allow == ["*"] else allow
-    if allow == ["*"]:
+    if not args.allow:
         log.warning("no --allow given: accepting ALL senders (test mode only!)")
 
-        def sender_ok(*_a, **_k):
-            return True
-        global sender_allowed  # noqa: PLW0603 - intentional test override
-        sender_allowed = sender_ok
-
-    listener = SmsCommandListener(senders, authorize, on_command,
+    listener = SmsCommandListener(args.allow or None, authorize, on_command,
                                   match_digits=args.match_digits)
     log.info("monitor running; send an SMS to the device. Ctrl+C to stop.")
     try:
