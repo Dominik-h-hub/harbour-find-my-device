@@ -13,6 +13,10 @@ QtObject {
     property string ownLabel: ""
     property string osmUserAgent: ""
     property string appVersion: ""
+    // The setup assistant was neither finished nor skipped yet.
+    property bool onboardingNeeded: false
+    // Jump target from a tapped notification that arrived before `ready`.
+    property string pendingTarget: ""
 
     // Map tile config. The map (MapCanvas.qml) binds its plugin parameters to
     // these, so they must be set before the Map is constructed. refreshMapConfig()
@@ -29,6 +33,19 @@ QtObject {
             bridge.geoapifyKey = cfg.geoapify_key || "";
             bridge.osmUserAgent = cfg.osm_user_agent || bridge.osmUserAgent;
         });
+    }
+
+    // Open a jump target (see openTarget() in SettingsPage.qml); handled by the
+    // application window.
+    signal openTargetRequested(string place)
+    function openTarget(target) {
+        if (ready) openTargetRequested(target);
+        else pendingTarget = target;
+    }
+
+    function finishOnboarding() {
+        onboardingNeeded = false;
+        call("finish_onboarding");
     }
 
     // Relayed backend signals (see api.py _emit()).
@@ -60,6 +77,7 @@ QtObject {
                         bridge.tileProvider = state.tile_provider || "osm";
                         bridge.geoapifyKey = state.geoapify_key || "";
                         bridge.appVersion = state.app_version || "";
+                        bridge.onboardingNeeded = !!state.onboarding_needed;
                     }
                     bridge.ready = true;
                     bridge.devicesUpdated();
