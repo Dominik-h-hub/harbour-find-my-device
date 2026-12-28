@@ -4,7 +4,8 @@
 sms_sender.py -- Outgoing SMS for harbour-find-my-device (Sailfish OS).
 
 Confirmed on a Fairphone 4 / Sailfish OS: org.ofono.MessageManager.SendMessage
-on modem /ril_0 sends an SMS and returns the message object path.
+on modem /ril_0 sends an SMS and returns the message object path. On dual SIM
+phones the SIM may be in the other slot, see choose_modem().
 
 Used by the GPS remote command to reply with coordinates by SMS. The companion
 receiver is sms_command_listener.py; secret/DB handling stays in the daemon.
@@ -63,6 +64,20 @@ def list_modems(bus=None):
     return [str(path) for path, _props in mgr.GetModems()]
 
 
+def choose_modem(modems, preferred=None):
+    """Pick the modem to send with from ofono's GetModems() result, or None.
+
+    On dual SIM phones a slot without a usable SIM is listed too, but has no
+    MessageManager. `preferred` (the one the command came in on) wins, so that
+    the reply comes from the number that was written to.
+    """
+    usable = [str(path) for path, props in modems
+              if MM_IFACE in [str(i) for i in props.get("Interfaces", [])]]
+    if preferred in usable:
+        return preferred
+    return usable[0] if usable else None
+
+
 def send_sms(to, text, modem=None, bus=None, wait_state=0):
     """Send one SMS. Long text is automatically split into multipart by ofono.
 
@@ -78,7 +93,7 @@ def send_sms(to, text, modem=None, bus=None, wait_state=0):
     # means "queued".
     if os.geteuid() != 0:
         import priv_client
-        ok = priv_client.send_sms(to, text)
+        ok = priv_client.send_sms(to, text, modem)
         return SendResult(ok, None, None if ok else "could not queue SMS")
     watcher = None
     if wait_state and bus is None:
@@ -90,11 +105,15 @@ def send_sms(to, text, modem=None, bus=None, wait_state=0):
             watcher = None
     bus = bus or _bus()
     try:
+        modems = dbus.Interface(bus.get_object(OFONO, "/"),
+                                "org.ofono.Manager").GetModems()
+        modem = choose_modem(modems, modem)
         if not modem:
-            modems = list_modems(bus)
-            if not modems:
-                return SendResult(False, None, "no modem found")
-            modem = modems[0]
+            log.error("SMS to %s not sent: no modem can send SMS (%s)", to,
+                      ", ".join(str(path) for path, _props in modems) or "none")
+            if watcher:
+                watcher.close()
+            return SendResult(False, None, "no modem can send SMS")
         mm = dbus.Interface(bus.get_object(OFONO, modem), MM_IFACE)
         path = str(mm.SendMessage(to, text))
         log.info("SMS to %s accepted by ofono via %s (%s)", to, modem, path)

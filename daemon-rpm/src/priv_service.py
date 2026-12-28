@@ -11,7 +11,8 @@ location (GPS) switch.
 
 Spool request files (one JSON object per file):
     {"cmd": "reboot"}
-    {"cmd": "sendsms", "to": "+49...", "body": "text (may contain newlines)"}
+    {"cmd": "sendsms", "to": "+49...", "body": "text (may contain newlines)",
+     "modem": "/ril_1"}   (modem is optional)
     {"cmd": "location", "enable": true}
 
 Every file is deleted after processing (success or failure) so the `.path` unit
@@ -59,7 +60,9 @@ def _do_sendsms(req):
     if UTILS_DIR not in sys.path:
         sys.path.insert(0, UTILS_DIR)
     import sms_sender
-    res = sms_sender.send_sms(to, body, wait_state=SMS_STATE_TIMEOUT_S)
+    # `modem` is only a preference: send_sms() accepts nothing but known modems.
+    res = sms_sender.send_sms(to, body, modem=req.get("modem"),
+                              wait_state=SMS_STATE_TIMEOUT_S)
     log.info("sendsms to %s (%d chars) -> success=%s state=%s path=%s error=%s",
              to, len(body), res.success, res.state, res.message_path, res.error)
 

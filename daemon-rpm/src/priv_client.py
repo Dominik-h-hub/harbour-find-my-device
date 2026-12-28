@@ -115,9 +115,13 @@ def queue(request):
     return True
 
 
-def send_sms(to, body):
-    """Queue an outgoing SMS (sent as root by the priv service)."""
-    ok = queue({"cmd": "sendsms", "to": to, "body": body or ""})
+def send_sms(to, body, modem=None):
+    """Queue an outgoing SMS (sent as root by the priv service). `modem`: the
+    preferred ofono modem path; without it the service picks one."""
+    request = {"cmd": "sendsms", "to": to, "body": body or ""}
+    if modem:
+        request["modem"] = modem
+    ok = queue(request)
     if ok:
         log.info("SMS to %s queued for the privileged service (%d chars)",
                  to, len(body or ""))

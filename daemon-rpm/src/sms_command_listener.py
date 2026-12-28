@@ -29,7 +29,7 @@ INTEGRATION
     listener = SmsCommandListener(
         allowed_senders=["+491523123456"],   # None = any sender
         authorize=my_authorize,        # (cmd, arg, code, sender) -> bool
-        on_command=my_execute)         # (cmd, arg, sender) -> None
+        on_command=my_execute)         # (cmd, arg, sender, modem) -> None
     listener.start()
     GLib.MainLoop().run()
 """
@@ -130,7 +130,8 @@ class SmsCommandListener:
                       the code AND that the requested
                       feature is enabled in settings. Whitelist is checked here
                       before authorize is called.
-    on_command      : callable(cmd, arg, sender) -> None. Executes the action.
+    on_command      : callable(cmd, arg, sender, modem) -> None. Executes the
+                      action. modem = ofono path of the SIM that got the SMS.
     match_digits    : whitelist suffix length (see sender_allowed()).
     """
 
@@ -151,7 +152,8 @@ class SmsCommandListener:
             r = self._bus.add_signal_receiver(
                 self._make_handler(signal),
                 dbus_interface=OFONO_MM_IFACE,
-                signal_name=signal)
+                signal_name=signal,
+                path_keyword="path")
             self._receivers.append(r)
         log.info("SMS listener started (whitelist %s)",
                  "off" if self._allowed is None
@@ -172,21 +174,22 @@ class SmsCommandListener:
         self._receivers = []
 
     def _make_handler(self, signal_name):
-        def handler(message, info):
+        def handler(message, info, path=None):
             try:
-                self._handle(signal_name, message, info)
+                self._handle(signal_name, message, info, path)
             except Exception:
                 log.exception("error handling %s", signal_name)
         return handler
 
-    def _handle(self, signal_name, message, info):
+    def _handle(self, signal_name, message, info, modem=None):
         sender = "unknown"
         try:
             sender = str(info.get("Sender", "unknown"))
         except Exception:
             pass
         text = str(message)
-        log.info("incoming SMS (%s) from %s", signal_name, sender)
+        modem = str(modem) if modem else None
+        log.info("incoming SMS (%s) from %s via %s", signal_name, sender, modem)
 
         if self._allowed is not None and not sender_allowed(
                 sender, self._allowed, self._match_digits):
@@ -204,7 +207,7 @@ class SmsCommandListener:
             return
 
         log.info("authorized command %s arg=%s from %s -> executing", cmd, arg, sender)
-        self._on_command(cmd, arg, sender)
+        self._on_command(cmd, arg, sender, modem)
 
 
 # --- standalone safe monitor (does NOT execute anything) -------------------
@@ -232,7 +235,7 @@ def _main(argv=None):
         log.info("no --totp-secret given: treating code as valid (TEST ONLY)")
         return True
 
-    def on_command(cmd, arg, sender):
+    def on_command(cmd, arg, sender, modem):
         log.info("WOULD EXECUTE: cmd=%s arg=%s from=%s (monitor mode, no action)",
                  cmd, arg, sender)
 

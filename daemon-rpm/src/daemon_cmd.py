@@ -303,8 +303,9 @@ class CommandExecutor(object):
             log.info("ack: %s -> %s", cmd, result)
 
     # -- dispatch --
-    def execute(self, cmd, arg, channel, sender=None):
-        """Run one command. Returns 'ok' | 'disabled' | 'error'. Notifies owner."""
+    def execute(self, cmd, arg, channel, sender=None, modem=None):
+        """Run one command. Returns 'ok' | 'disabled' | 'error'. Notifies owner.
+        `modem`: ofono path an SMS command came in on, the reply uses it too."""
         cmd = (cmd or "").upper()
         self._reason = None
         if not self.feature_enabled(cmd):
@@ -318,7 +319,7 @@ class CommandExecutor(object):
             if cmd == "LOCK":
                 return self._do_lock()
             if cmd == "GPS":
-                return self._do_gps(channel, sender)
+                return self._do_gps(channel, sender, modem)
             if cmd == "CAMERA":
                 return self._do_camera(arg)
             if cmd == "DELETE":
@@ -352,7 +353,7 @@ class CommandExecutor(object):
             notify.notify_event("lock", "Device could not be locked remotely")
         return "ok" if result else "error"
 
-    def _do_gps(self, channel, sender):
+    def _do_gps(self, channel, sender, modem=None):
         """One-off fix: store + publish to own topic; reply by SMS on SMS trigger."""
         own_id = self.own_id()
         fix_dt = None
@@ -471,7 +472,8 @@ class CommandExecutor(object):
                 lines.append(_t(md.note))
         if channel == "sms" and sender:
             sent = self._reply_gps_sms(sender, lat, lon, fix_dt,
-                                       None if fix_dt else self._db_time(own_id))
+                                       None if fix_dt else self._db_time(own_id),
+                                       modem)
             # Sent SMS do not show in the Messages history (raw ofono bypasses
             # commhistory), so record the reply in the notification instead.
             lines.append(_t("Reply sent by SMS to {sender}", sender=sender) if sent
@@ -656,14 +658,14 @@ class CommandExecutor(object):
                  payload.get("source"), "ok" if ok else "FAILED")
         return ok
 
-    def _reply_gps_sms(self, sender, lat, lon, fix_dt, db_time):
+    def _reply_gps_sms(self, sender, lat, lon, fix_dt, db_time, modem=None):
         """Send the GPS reply SMS. Returns True if it was sent/queued."""
         if lat is None or lon is None:
             log.warning("no coordinates available for GPS SMS reply")
             return False
         import sms_sender
         res = sms_sender.send_gps_sms(sender, lat, lon, fix_datetime=fix_dt,
-                                      db_timestamp_local=db_time)
+                                      db_timestamp_local=db_time, modem=modem)
         return bool(res and res.success)
 
     @staticmethod
@@ -694,9 +696,9 @@ class _CommandWorker(object):
                                         name="fmd-cmd-worker")
         self._thread.start()
 
-    def submit(self, cmd, arg, channel, sender=None):
+    def submit(self, cmd, arg, channel, sender=None, modem=None):
         """Queue one command: execute, then publish the ack."""
-        self._queue.put(("execute", cmd, arg, channel, sender))
+        self._queue.put(("execute", cmd, arg, channel, (sender, modem)))
 
     def submit_ack(self, cmd, result):
         """Queue a bare ack without executing (e.g. auth_failed)."""
@@ -726,7 +728,7 @@ class _CommandWorker(object):
             job = self._queue.get()
             if job is self._SHUTDOWN:
                 return
-            kind, cmd, a, b, sender = job
+            kind, cmd, a, b, origin = job
             try:
                 if kind == "ack":
                     self._executor.publish_ack(cmd, a)
@@ -735,8 +737,9 @@ class _CommandWorker(object):
                 elif kind == "publish":
                     _publish_latest_own_fix()
                 else:
+                    sender, modem = origin
                     result = self._executor.execute(cmd, a, channel=b,
-                                                    sender=sender)
+                                                    sender=sender, modem=modem)
                     self._executor.publish_ack(cmd, result)
             except Exception:
                 log.exception("command worker job failed (%s %s)", kind, cmd)
@@ -987,11 +990,12 @@ def _run_active_phase(own_id, generation):
         _notify_auth_result("SMS", (cmd or "").upper(), sender, result)
         return result.ok
 
-    def sms_on_command(cmd, arg, sender):
+    def sms_on_command(cmd, arg, sender, modem):
         # Runs on the GLib main loop (D-Bus signal): enqueue only, a GPS fix
         # would otherwise stall watchdog/heartbeat for up to 90s.
         log.info("SMS command %s from %s -> queued", cmd, sender)
-        worker.submit((cmd or "").upper(), arg, channel="sms", sender=sender)
+        worker.submit((cmd or "").upper(), arg, channel="sms", sender=sender,
+                      modem=modem)
 
     sms_listener = None
     try:
