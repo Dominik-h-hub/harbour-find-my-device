@@ -36,7 +36,9 @@ instructions.md
 currentState.md
 requirements.md
 
-/temp
+#Ignore local files and directories
+/temp/
+/z_local
 
 
 # Device/emulator logs and screenshots shared for debugging
