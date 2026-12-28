@@ -2,3 +2,10 @@ singleton Bridge 1.0 Bridge.qml
 QrCode 1.0 QrCode.qml
 CommandButton 1.0 CommandButton.qml
 SettingsSection 1.0 SettingsSection.qml
+InfoLabel 1.0 InfoLabel.qml
+ServiceInstaller 1.0 ServiceInstaller.qml
+SmsPinField 1.0 SmsPinField.qml
+TotpSetup 1.0 TotpSetup.qml
+ReadinessList 1.0 ReadinessList.qml
+EmergencyCard 1.0 EmergencyCard.qml
+WizardDialog 1.0 WizardDialog.qml
