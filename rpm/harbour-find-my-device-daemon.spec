@@ -49,6 +49,8 @@ License:    Apache-2.0 AND BSD-3-Clause
 URL:        https://github.com/Dominik-h-hub/harbour-find-my-device
 Source0:    %{name}-%{version}.tar.bz2
 BuildArch:  noarch
+# tools/build_notification_translations.py turns the .ts files into the notification catalogs
+BuildRequires:  python3-base
 Requires:   python3-base
 Requires:   python3-dbus
 Requires:   python3-gobject
@@ -102,6 +104,10 @@ cp -r qml/utilities/fmd "$D"/fmd
 cp -r qml/utilities/paho "$D"/paho
 install -m 0644 qml/utilities/mqtt_client.py "$D"/
 install -m 0644 qml/utilities/net_watch.py "$D"/
+
+# translated notification texts; fails if a text is missing from the list that
+# lupdate reads (qml/components/NotificationStrings.js)
+python3 tools/build_notification_translations.py build "$D"/translations
 
 # never ship caches, keep everything non-executable
 find "$D" -name '__pycache__' -type d -prune -exec rm -rf {} +

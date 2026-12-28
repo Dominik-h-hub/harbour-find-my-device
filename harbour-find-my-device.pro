@@ -29,6 +29,17 @@ OTHER_FILES += qml/harbour-find-my-device.qml \
     qml/components/QrCode.qml \
     qml/components/GpsSource.qml \
     qml/components/SettingsSection.qml \
+    qml/components/AppService.qml \
+    qml/components/InfoLabel.qml \
+    qml/components/ServiceInstaller.qml \
+    qml/components/SmsPinField.qml \
+    qml/components/TotpSetup.qml \
+    qml/components/ReadinessList.qml \
+    qml/components/EmergencyCard.qml \
+    qml/components/WizardDialog.qml \
+    qml/components/wizardsteps.js \
+    qml/components/BackendStrings.js \
+    qml/components/NotificationStrings.js \
     qml/pages/MainPage.qml \
     qml/pages/MapView.qml \
     qml/pages/MapCanvas.qml \
@@ -38,6 +49,16 @@ OTHER_FILES += qml/harbour-find-my-device.qml \
     qml/pages/AddDevicePage.qml \
     qml/pages/BackupCodesPage.qml \
     qml/pages/ConfirmDeletePage.qml \
+    qml/pages/DeleteWarningDialog.qml \
+    qml/pages/EmergencyCardPage.qml \
+    qml/pages/wizard/WelcomeStep.qml \
+    qml/pages/wizard/ServiceStep.qml \
+    qml/pages/wizard/CodeStep.qml \
+    qml/pages/wizard/CommandsStep.qml \
+    qml/pages/wizard/SecurityStep.qml \
+    qml/pages/wizard/InternetStep.qml \
+    qml/pages/wizard/TestStep.qml \
+    qml/pages/wizard/CardStep.qml \
     qml/utilities/api.py \
     qml/utilities/mqtt_client.py \
     qml/utilities/net_watch.py \
@@ -51,6 +72,11 @@ OTHER_FILES += qml/harbour-find-my-device.qml \
     qml/utilities/fmd/tokens.py \
     qml/utilities/fmd/gpsstore.py \
     qml/utilities/fmd/fixedloc.py \
+    qml/utilities/fmd/secretstore.py \
+    qml/utilities/fmd/features.py \
+    qml/utilities/fmd/auth.py \
+    qml/utilities/fmd/migrations.py \
+    qml/utilities/fmd/readiness.py \
     qml/utilities/paho/__init__.py \
     qml/utilities/paho/edl-v10 \
     qml/utilities/paho/epl-v20 \

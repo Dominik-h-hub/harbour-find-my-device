@@ -17,4 +17,6 @@ Name[de]=Radar
 # through the shared SQLite DB under the app data dir.
 OrganizationName=harbour-find-my-device
 ApplicationName=harbour-find-my-device
+# Started by a tapped notification of the background service (AppService.qml).
+ExecDBus=sailfish-qml harbour-find-my-device
 Permissions=Internet;Location;Audio;Downloads

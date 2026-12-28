@@ -40,6 +40,8 @@ Requires:   pyotherside-qml-plugin-python3-qt5
 Requires:   libsailfishapp-launcher
 Requires:   qt5-qtlocation
 Requires:   qt5-plugin-geoservices-osm
+# D-Bus entry point for tapped notifications (qml/components/AppService.qml)
+Requires:   nemo-qml-plugin-dbus-qt5
 # Foreground GPS fix (GpsSource.qml)
 Requires:   qml(QtPositioning)
 Requires:   qml(QtLocation)
