@@ -24,6 +24,22 @@ on:
 
 jobs:
   # ──────────────────────────────────────────────
+  # Unit tests of the shared python modules and the notification texts. No
+  # Sailfish parts needed.
+  # ──────────────────────────────────────────────
+  tests:
+    name: Unit tests
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Run pytest
+        run: |
+          python3 -m pip install --break-system-packages pytest
+          python3 -m pytest -q tests
+
+  # ──────────────────────────────────────────────
   # Daemon job – builds the noarch background-service RPM FIRST.
   # Pure python + systemd units, no compilation: built with plain rpmbuild
   # inside the Sailfish platform SDK container. The app build below bundles
@@ -50,6 +66,8 @@ jobs:
           docker run --rm -u 0:0 -v "$PWD:/work" \
             coderus/sailfishos-platform-sdk:${{ env.sdkVersion }} \
             bash -c "set -euo pipefail
+              # BuildRequires of the daemon spec (notification texts)
+              rpm -q python3-base || zypper --non-interactive in python3-base
               rpmbuild -bb /work/rpm/harbour-find-my-device-daemon.spec \
                 --define '_sourcedir /work' \
                 --define '_rpmdir /work/daemon-rpm/RPMS' \

@@ -160,6 +160,8 @@ jobs:
           docker run --rm -u 0:0 -v "$PWD:/work" \
             coderus/sailfishos-platform-sdk:${{ env.sdkVersion }} \
             bash -c "set -euo pipefail
+              # BuildRequires of the daemon spec (notification texts)
+              rpm -q python3-base || zypper --non-interactive in python3-base
               rpmbuild -bb /work/rpm/harbour-find-my-device-daemon.spec \
                 --define '_sourcedir /work' \
                 --define '_rpmdir /work/daemon-rpm/RPMS' \
