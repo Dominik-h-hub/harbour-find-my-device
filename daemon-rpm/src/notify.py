@@ -105,7 +105,7 @@ def notify(summary, body="", icon=None, replaces_id=0, open_target=None,
 
 
 def notify_event(key, template, params=None, open_target=None,
-                 replaces_key=None, extra_lines=(), quiet=False):
+                 replaces_key=None, extra_lines=(), quiet=False, replaces_id=0):
     """Notification from a translatable text.
 
     key          : event name, for the log only
@@ -114,11 +114,12 @@ def notify_event(key, template, params=None, open_target=None,
     open_target  : jump target in the app (SettingsPage.qml)
     replaces_key : update the previous notification with the same key
     extra_lines  : more lines, already translated
+    replaces_id  : update this notification (an id returned by this function)
     """
     body = "\n".join([_t(template, **(params or {}))] + list(extra_lines))
     log.info("event %s", key)
     with _lock:
-        old = _ids.get(replaces_key, 0) if replaces_key else 0
+        old = _ids.get(replaces_key, 0) if replaces_key else replaces_id
     nid = notify(TITLE, body, replaces_id=old, open_target=open_target,
                  quiet=quiet)
     if replaces_key and nid:

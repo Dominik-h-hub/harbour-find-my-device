@@ -40,6 +40,10 @@ UTILS_DIR = "/usr/share/harbour-find-my-device-daemon"
 LOG_FILE = "/run/harbour-find-my-device/priv.log"
 # How long to wait for ofono to report the final state of an outgoing SMS.
 SMS_STATE_TIMEOUT_S = 45
+# Outcome of an SMS request, for the user daemon: result-<request id>.json next
+# to LOG_FILE. Only root can delete it there, so old ones are removed here.
+RESULT_DIR = os.path.dirname(LOG_FILE)
+RESULT_MAX_AGE_S = 600
 
 log = logging.getLogger("fmd.priv")
 
@@ -50,11 +54,33 @@ def _do_reboot():
     subprocess.call(["/usr/bin/systemctl", "reboot"])
 
 
-def _do_sendsms(req):
+def _write_result(req_id, ok, state=None):
+    """Tell the user daemon the outcome (atomic; no number and no text in it)."""
+    final = os.path.join(RESULT_DIR, "result-%s.json" % req_id)
+    try:
+        with open(final + ".tmp", "w") as fh:
+            json.dump({"ok": bool(ok), "state": state}, fh)
+        os.chmod(final + ".tmp", 0o644)
+        os.rename(final + ".tmp", final)
+    except OSError as exc:
+        log.warning("cannot write %s: %s", final, exc)
+
+
+def _remove_old_results():
+    for path in glob.glob(os.path.join(RESULT_DIR, "result-*")):
+        try:
+            if time.time() - os.lstat(path).st_mtime > RESULT_MAX_AGE_S:
+                os.remove(path)
+        except OSError as exc:
+            log.warning("could not remove %s: %s", path, exc)
+
+
+def _do_sendsms(req, req_id):
     to = req.get("to")
     body = req.get("body") or ""
     if not to:
         log.error("sendsms: missing recipient")
+        _write_result(req_id, False)
         return
     # sms_sender.send_sms runs the ofono call directly when euid == 0 (we are root).
     if UTILS_DIR not in sys.path:
@@ -65,6 +91,7 @@ def _do_sendsms(req):
                               wait_state=SMS_STATE_TIMEOUT_S)
     log.info("sendsms to %s (%d chars) -> success=%s state=%s path=%s error=%s",
              to, len(body), res.success, res.state, res.message_path, res.error)
+    _write_result(req_id, res.success, res.state)
 
 
 def _do_location(req):
@@ -126,7 +153,7 @@ def _process(path, req_id):
         if cmd == "reboot":
             _do_reboot()
         elif cmd == "sendsms":
-            _do_sendsms(req)
+            _do_sendsms(req, req_id)
         elif cmd == "location":
             _do_location(req)
         else:
@@ -174,6 +201,7 @@ def main():
         return 0
     log.info("priv service started (pid %d), spool: %s", os.getpid(),
              _spool_listing())
+    _remove_old_results()
     # Leftovers of an interrupted run would keep the spool non-empty and make
     # the path unit retrigger us endlessly; their action may be half done, so
     # drop them rather than repeat it.

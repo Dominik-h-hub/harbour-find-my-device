@@ -471,16 +471,11 @@ class CommandExecutor(object):
             if md.note:
                 lines.append(_t(md.note))
         if channel == "sms" and sender:
-            sent = self._reply_gps_sms(sender, lat, lon, fix_dt,
-                                       None if fix_dt else self._db_time(own_id),
-                                       modem)
-            # Sent SMS do not show in the Messages history (raw ofono bypasses
-            # commhistory), so record the reply in the notification instead.
-            lines.append(_t("Reply sent by SMS to {sender}", sender=sender) if sent
-                         else _t("SMS reply to {sender} failed", sender=sender))
-
-        notify.notify_event("gps", "GPS location requested remotely",
-                            extra_lines=lines)
+            self._reply_gps_sms(sender, lat, lon, fix_dt,
+                                None if fix_dt else self._db_time(own_id),
+                                modem, lines)
+        else:
+            self._notify_gps(lines)
         return "ok" if (lat is not None) else "error"
 
     def _do_camera(self, arg):
@@ -658,15 +653,42 @@ class CommandExecutor(object):
                  payload.get("source"), "ok" if ok else "FAILED")
         return ok
 
-    def _reply_gps_sms(self, sender, lat, lon, fix_dt, db_time, modem=None):
-        """Send the GPS reply SMS. Returns True if it was sent/queued."""
+    @staticmethod
+    def _notify_gps(lines, **kwargs):
+        return notify.notify_event("gps", "GPS location requested remotely",
+                                   extra_lines=lines, **kwargs)
+
+    def _reply_gps_sms(self, sender, lat, lon, fix_dt, db_time, modem, lines):
+        """Send the GPS reply SMS and post the notification with `lines`.
+
+        Sent SMS do not show in the Messages history (raw ofono bypasses
+        commhistory), so the notification records the reply. It is posted right
+        away and updated once the outcome is known: waiting for that here would
+        hold up the next command for up to a minute."""
+        failed = _t("SMS reply to {sender} failed", sender=sender)
         if lat is None or lon is None:
             log.warning("no coordinates available for GPS SMS reply")
-            return False
+            self._notify_gps(lines + [failed])
+            return
+        nid = self._notify_gps(
+            lines + [_t("SMS reply to {sender} is being sent", sender=sender)])
+
+        def on_result(sent):
+            if sent:
+                line = _t("Reply sent by SMS to {sender}", sender=sender)
+            elif sent is None:
+                line = _t("SMS reply to {sender}: sending not confirmed",
+                          sender=sender)
+            else:
+                line = failed
+            self._notify_gps(lines + [line], replaces_id=nid, quiet=bool(sent))
+
         import sms_sender
         res = sms_sender.send_gps_sms(sender, lat, lon, fix_datetime=fix_dt,
-                                      db_timestamp_local=db_time, modem=modem)
-        return bool(res and res.success)
+                                      db_timestamp_local=db_time, modem=modem,
+                                      on_result=on_result)
+        if not res.success:
+            on_result(False)
 
     @staticmethod
     def _db_time(own_id):

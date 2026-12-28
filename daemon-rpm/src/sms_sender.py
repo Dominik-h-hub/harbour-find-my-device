@@ -78,7 +78,7 @@ def choose_modem(modems, preferred=None):
     return usable[0] if usable else None
 
 
-def send_sms(to, text, modem=None, bus=None, wait_state=0):
+def send_sms(to, text, modem=None, bus=None, wait_state=0, on_result=None):
     """Send one SMS. Long text is automatically split into multipart by ofono.
 
     With `wait_state` > 0 (seconds, root path only) it additionally waits for
@@ -89,11 +89,11 @@ def send_sms(to, text, modem=None, bus=None, wait_state=0):
     """
     # ofono SendMessage is not permitted to the normal user, and Sailfish has no
     # sudo; when not already root (e.g. the user command daemon), queue the message
-    # for the root priv service, which sends it. Fire-and-forget: "success" here
-    # means "queued".
+    # for the root priv service, which sends it. "success" here means "queued",
+    # `on_result` gets the outcome later (priv_client.send_sms).
     if os.geteuid() != 0:
         import priv_client
-        ok = priv_client.send_sms(to, text, modem)
+        ok = priv_client.send_sms(to, text, modem, on_result)
         return SendResult(ok, None, None if ok else "could not queue SMS")
     watcher = None
     if wait_state and bus is None:
@@ -273,10 +273,10 @@ def format_gps_sms(lat, lon, fix_datetime=None, db_timestamp_local=None):
 
 
 def send_gps_sms(to, lat, lon, fix_datetime=None, db_timestamp_local=None,
-                 modem=None, bus=None):
+                 modem=None, bus=None, on_result=None):
     """Convenience: format + send the GPS reply SMS to one recipient."""
     body = format_gps_sms(lat, lon, fix_datetime, db_timestamp_local)
-    return send_sms(to, body, modem=modem, bus=bus)
+    return send_sms(to, body, modem=modem, bus=bus, on_result=on_result)
 
 
 def send_gps_sms_to_all(recipients, lat, lon, fix_datetime=None,

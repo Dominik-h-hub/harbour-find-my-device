@@ -7,7 +7,8 @@ writes a small JSON request into the spool directory watched by the root
 `harbour-find-my-device-priv.path` unit (see priv_service.py). Writes are atomic
 (temp file + rename) so the watcher never sees a half-written request.
 
-Fire-and-forget: returns True if the request was queued, not when it completes.
+Returns True if the request was queued, not when it completes. For an SMS the
+outcome is reported later through a callback (send_sms).
 For diagnostics every request carries an id (the spool file name, also logged by
 the priv service) and a background check logs whether the priv service picked it
 up -- if not, together with the state of the root path unit.
@@ -32,6 +33,12 @@ PRIV_SERVICE_UNIT = "harbour-find-my-device-priv.service"
 # the check below reports it as not consumed.
 CONSUME_TIMEOUT_S = 15.0
 CONSUME_POLL_S = 0.25
+
+# Outcome of an SMS, written by the priv service (priv_service._write_result).
+# It waits up to 45 s for the network, so give it a little longer than that.
+RESULT_FILE = "/run/harbour-find-my-device/result-%s.json"
+RESULT_TIMEOUT_S = 55.0
+RESULT_POLL_S = 0.5
 
 log = logging.getLogger("fmd.priv_client")
 
@@ -72,6 +79,38 @@ def log_status(level=logging.INFO):
             _spool_listing())
 
 
+def _wait_result(req_id):
+    """True = sent, False = failed, None = unknown (no answer in time, or the
+    modem never confirmed it)."""
+    deadline = time.monotonic() + RESULT_TIMEOUT_S
+    while time.monotonic() < deadline:
+        try:
+            with open(RESULT_FILE % req_id, "r") as fh:
+                result = json.load(fh)
+        except FileNotFoundError:
+            time.sleep(RESULT_POLL_S)
+            continue
+        except (OSError, ValueError) as exc:
+            log.warning("cannot read the result of %s: %s", req_id, exc)
+            return None
+        log.info("priv request %s result: ok=%s state=%s", req_id,
+                 result.get("ok"), result.get("state"))
+        if not result.get("ok"):
+            return False
+        return True if result.get("state") == "sent" else None
+    log.warning("priv request %s: no result after %.0fs", req_id, RESULT_TIMEOUT_S)
+    return None
+
+
+def _watch(req_id, path, queued_at, on_result):
+    _watch_consumed(req_id, path, queued_at)
+    if on_result:
+        try:
+            on_result(_wait_result(req_id))
+        except Exception:
+            log.exception("result callback of %s failed", req_id)
+
+
 def _watch_consumed(req_id, path, queued_at):
     deadline = queued_at + CONSUME_TIMEOUT_S
     while time.monotonic() < deadline:
@@ -85,8 +124,9 @@ def _watch_consumed(req_id, path, queued_at):
     log_status(logging.WARNING)
 
 
-def queue(request):
-    """Atomically write one request dict to the spool. Returns True on success."""
+def queue(request, on_result=None):
+    """Atomically write one request dict to the spool. Returns True on success.
+    Then `on_result` is called once from a background thread, see _wait_result()."""
     tmp = None
     try:
         fd, tmp = tempfile.mkstemp(dir=SPOOL_DIR, prefix="req-", suffix=".tmp")
@@ -109,19 +149,20 @@ def queue(request):
                 log.error("could not remove stale spool file %s: %s", tmp, rm_exc)
         return False
     log.info("priv request %s queued (cmd=%s)", req_id, request.get("cmd"))
-    threading.Thread(target=_watch_consumed,
-                     args=(req_id, final, time.monotonic()),
+    threading.Thread(target=_watch,
+                     args=(req_id, final, time.monotonic(), on_result),
                      daemon=True, name="fmd-priv-watch").start()
     return True
 
 
-def send_sms(to, body, modem=None):
+def send_sms(to, body, modem=None, on_result=None):
     """Queue an outgoing SMS (sent as root by the priv service). `modem`: the
-    preferred ofono modem path; without it the service picks one."""
+    preferred ofono modem path; without it the service picks one. `on_result`
+    gets the outcome later (True / False / None = unknown)."""
     request = {"cmd": "sendsms", "to": to, "body": body or ""}
     if modem:
         request["modem"] = modem
-    ok = queue(request)
+    ok = queue(request, on_result)
     if ok:
         log.info("SMS to %s queued for the privileged service (%d chars)",
                  to, len(body or ""))
