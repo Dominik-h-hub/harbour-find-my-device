@@ -19,6 +19,18 @@
 - ADDED: GPS button on device tiles, commands can be hidden per device.
 - FIX: App switches to wildcard MQTT subscriptions when the broker limits subscriptions per client.
 - CHANGED: Map shows device pins with clustering, info card, device bar and zoom without API key
+- ADDED: Setup assistant on first start and once after this update, also in the pull-down menu.
+- ADDED: SMS PIN for SMS commands, locked after 10 wrong attempts.
+- CHANGED: SMS whitelist and authenticator codes (TOTP) can be switched on and off.
+- ADDED: Readiness checklist on the main page and in the settings.
+- ADDED: Emergency card that shows how to find the phone, can be copied or saved as image.
+- CHANGED: Settings are grouped by purpose instead of technology.
+- CHANGED: Remote PIN needs at least 4 characters, existing shorter ones keep working.
+- ADDED: Warning before the DELETE command can be allowed.
+- ADDED: Notifications are translated and open the matching setting when tapped.
+- CHANGED: Rejected commands are combined into one notification.
+- FIX: GPS reply by SMS works on phones with an empty SIM slot and uses the SIM that got the command.
+- FIX: Notification of the GPS command shows whether the SMS reply was really sent.
 
 * Sat Oct 31 2026 Dominik Heidinger <dominikh@atomicmail.io> 2.2-2
 - CHANGED: Moved tab bar from main page to bottom due to jolla phone notch.
