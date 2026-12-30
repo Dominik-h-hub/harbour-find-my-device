@@ -10,10 +10,9 @@ Two channels, two mechanisms (per the requirements "PIN Details"):
            includes the command, its arg, and a coarse time bucket; the receiver
            accepts the current bucket +/-1 to tolerate clock drift.
 
-  SMS   -> TOTP one-time code OR a one-time backup code, both accepted by the
-           target device. The sender whitelist is the binding second factor, so
-           SMS codes are NOT command-bound. Backup codes are stored hashed and
-           consumed atomically.
+  SMS   -> SMS PIN, TOTP one-time code or one-time backup code; fmd/auth.py
+           decides which of them are accepted. This module provides TOTP and
+           the backup codes (stored hashed, consumed atomically).
 
 Pure standard library (hmac/hashlib/secrets/base64/struct) -- no extra deps, so
 it works under the Sailfish python3 / Qt 5.6.3 toolchain.
@@ -108,7 +107,10 @@ def verify_totp(secret_b32, code, step=TOTP_STEP, digits=TOTP_DIGITS,
     code = str(code).strip()
     now = when if when is not None else time.time()
     for w in range(-window, window + 1):
-        if _hotp(key, int(now // step) + w, digits) == code:
+        # Bytes: compare_digest() raises on non-ASCII strings, and the code comes
+        # straight out of an SMS.
+        if hmac.compare_digest(_hotp(key, int(now // step) + w, digits).encode(),
+                               code.encode("utf-8")):
             return True
     return False
 
@@ -230,35 +232,6 @@ def consume_backup_code(code, device_id=None, conn=None):
         ok = cur.rowcount == 1
         log.info("backup code consume for %s -> %s", device_id, ok)
         return ok
-    finally:
-        if own:
-            conn.close()
-
-
-def verify_sms_code(code, device_id=None, conn=None):
-    """SMS second factor: accept a valid TOTP code OR consume a backup code.
-
-    TOTP is checked first (non-destructive); only if that fails do we try to
-    consume a backup code. Returns True on success.
-    """
-    own = conn is None
-    conn = conn or db.connect()
-    try:
-        if device_id is None:
-            device_id = devices.own_device_id(conn=conn)
-        dev = devices.get_device(device_id, conn=conn)
-        secret = dev.get("totp_secret") if dev else None
-        if secret and verify_totp(secret, code):
-            log.info("SMS code accepted via TOTP")
-            return True
-        if consume_backup_code(code, device_id=device_id, conn=conn):
-            # consume happened on our (possibly owned) connection; persist it.
-            if own:
-                conn.commit()
-            log.info("SMS code accepted via backup code")
-            return True
-        log.warning("SMS code rejected (neither TOTP nor backup matched)")
-        return False
     finally:
         if own:
             conn.close()

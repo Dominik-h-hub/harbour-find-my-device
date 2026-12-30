@@ -16,7 +16,8 @@ import queue
 import threading
 import time
 
-from fmd import db, devices, fixedloc, gpsstore, runtime, settings, tokens
+from fmd import (auth, devices, fixedloc, gpsstore, migrations, readiness, runtime,
+                 settings, tokens)
 import mqtt_client
 
 try:
@@ -133,7 +134,7 @@ def init_app():
     """First-run setup: create the DB/schema, ensure the own device exists,
     start the UI MQTT listener.
     """
-    db.init_schema()
+    migrations.prepare()
     own = devices.ensure_own_device()
     _log_ui("app initialized (own device %s)" % own["device_id"])
     _start_ui_mqtt()
@@ -146,6 +147,7 @@ def init_app():
         "geoapify_key": settings.get(settings.GEOAPIFY_KEY),
         "osm_user_agent": osm_user_agent(),
         "app_version": app_version(),
+        "onboarding_needed": not settings.get_bool(settings.ONBOARDING_DONE),
     }
 
 #App-Version fallback if the VERSION file written by the .spec is missing
@@ -192,6 +194,7 @@ def get_settings():
     data["totp_uri"] = (tokens.totp_uri(own["totp_secret"], own["device_label"])
                         if own.get("totp_secret") else "")
     data["backup_codes_unused"] = tokens.count_unused_backup_codes()
+    data["sms_auth"] = _sms_auth()
     data["gps_enabled"] = _location_enabled()
     data["osm_user_agent"] = osm_user_agent()
     return data
@@ -201,6 +204,7 @@ def save_settings(values):
     """Persist settings from the UI.
     The own-device PIN and label are routed to the devices table (not settings).
     Restarts the UI MQTT client if connection-relevant fields changed.
+    Returns {ok, error}; an invalid new PIN is not saved, everything else is.
     """
     values = dict(values or {})
     pin = values.pop("pin", None)
@@ -212,7 +216,8 @@ def save_settings(values):
         settings.set_many(known)
 
     own = devices.ensure_own_device()
-    if pin is not None:
+    error = auth.check_remote_pin(pin) if pin is not None else None
+    if pin is not None and error is None:
         devices.update_device(own["device_id"], pin=pin)
     if own_label is not None:
         devices.update_device(own["device_id"], label=own_label)
@@ -222,7 +227,7 @@ def save_settings(values):
     _emit("devicesUpdated")
     # Apply side effects in a background thread so the UI save call returns at once
     threading.Thread(target=_apply_settings_side_effects, daemon=True).start()
-    return True
+    return {"ok": error is None, "error": error or ""}
 
 
 def _apply_settings_side_effects():
@@ -234,6 +239,71 @@ def _apply_settings_side_effects():
         runtime.bump_generation()
         _start_ui_mqtt()
         _apply_foreground_gps()
+
+
+def _sms_auth():
+    """auth.status() plus the PIN itself, for SmsPinField.qml."""
+    return dict(auth.status(), pin=auth.get_sms_pin())
+
+
+def set_sms_pin(pin, remote_pin=None):
+    """Set (and unlock) the SMS PIN. `remote_pin`: the value currently typed in
+    the UI, if it is not saved yet. The daemon reads the PIN from the DB for
+    every SMS, so nothing has to be reloaded."""
+    error = auth.set_sms_pin(pin, remote_pin=remote_pin)
+    if error is None:
+        _log_ui("SMS PIN set")
+    return {"ok": error is None, "error": error or "", "state": _sms_auth()}
+
+
+def clear_sms_pin():
+    auth.clear_sms_pin()
+    _log_ui("SMS PIN removed")
+    return {"ok": True, "error": "", "state": _sms_auth()}
+
+
+def check_remote_pin(pin):
+    """'' or an error code for a PIN typed into the remote PIN field."""
+    return auth.check_remote_pin(pin) or ""
+
+
+def get_readiness():
+    """Readiness checklist for Settings and the main page:
+    {items: [{id, state, label, target}], summary}."""
+    status = get_daemon_status()
+    items = readiness.checklist(status["installed"], status["update_available"])
+    return {"items": items, "summary": readiness.summary(items)}
+
+
+def get_emergency_card():
+    return readiness.emergency_card()
+
+
+def new_card_image():
+    """{path, name} of a file in ~/Downloads that does not exist yet; QML writes
+    the image."""
+    import os
+    downloads = os.path.expanduser("~/Downloads")
+    os.makedirs(downloads, exist_ok=True)
+    number = 1
+    while True:
+        name = "radar-emergency-card%s.png" % ("-%d" % number if number > 1 else "")
+        path = os.path.join(downloads, name)
+        if not os.path.exists(path):
+            return {"path": path, "name": name}
+        number += 1
+
+
+# Both only matter to the UI, so they skip save_settings() and with it the MQTT
+# reconnect and the reload of the daemons.
+def set_emergency_phone(number):
+    settings.set(settings.EMERGENCY_PHONE_NUMBER, (number or "").strip())
+    return True
+
+
+def finish_onboarding():
+    settings.set(settings.ONBOARDING_DONE, "1")
+    return True
 
 
 def rotate_totp_secret():
@@ -1223,16 +1293,7 @@ def get_daemon_status():
         "bundled_available": bundle["available"],
         "bundled_version": bundle["version"],
         "update_available": update_available,
-        "banner_needed": (not installed
-                          and runtime.get("daemon_hint_dismissed") != "1"),
     }
-
-
-def dismiss_daemon_banner():
-    """Persist that the first-start 'install the background service' banner
-    was dismissed; it never comes back."""
-    runtime.set("daemon_hint_dismissed", "1")
-    return {"ok": True}
 
 
 def enable_location_now():

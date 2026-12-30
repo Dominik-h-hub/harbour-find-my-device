@@ -49,6 +49,12 @@ WEBDAV_PASSWORD = "webdav_password"
 SMS_REMOTE_ENABLED = "sms_remote_enabled"
 SMS_GPS_ENABLED = "sms_gps_enabled"
 SMS_WHITELIST = "sms_whitelist"
+SMS_WHITELIST_ENABLED = "sms_whitelist_enabled"   # off = any sender
+SMS_TOTP_ENABLED = "sms_totp_enabled"
+# Setup assistant / emergency card
+ONBOARDING_DONE = "onboarding_done"
+ONBOARDING_UPDATE = "update"   # not done, but the app was set up before 2.3
+EMERGENCY_PHONE_NUMBER = "emergency_phone_number"
 # Map
 TILE_PROVIDER = "tile_provider"          # "osm" | "geoapify"
 GEOAPIFY_KEY = "geoapify_key"
@@ -61,6 +67,7 @@ _SECRET_KEYS = frozenset({MQTT_PASSWORD, WEBDAV_PASSWORD})
 # Users share logs for support, so keep API keys and phone numbers out of them.
 # Usernames are often e-mail addresses; server/URL stay readable on purpose.
 _LOG_MASKED_KEYS = _SECRET_KEYS | {GEOAPIFY_KEY, SMS_WHITELIST,
+                                   EMERGENCY_PHONE_NUMBER,
                                    FIXED_LOCATION_WIFI, FIXED_LOCATION_COORDS,
                                    WEBDAV_USERNAME, MQTT_USERNAME}
 
@@ -91,6 +98,10 @@ DEFAULTS = {
     SMS_REMOTE_ENABLED: "0",
     SMS_GPS_ENABLED: "0",
     SMS_WHITELIST: "",
+    SMS_WHITELIST_ENABLED: "0",
+    SMS_TOTP_ENABLED: "0",
+    ONBOARDING_DONE: "0",
+    EMERGENCY_PHONE_NUMBER: "",
     TILE_PROVIDER: "osm",
     GEOAPIFY_KEY: "",
 }

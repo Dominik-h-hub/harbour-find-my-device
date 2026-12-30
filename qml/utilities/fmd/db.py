@@ -6,6 +6,7 @@ Owns the connection settings and the schema. Every connection enables WAL and
 foreign keys.
 """
 
+import contextlib
 import logging
 import sqlite3
 
@@ -88,6 +89,22 @@ CREATE TABLE IF NOT EXISTS runtime (
     Key   TEXT PRIMARY KEY,
     Value TEXT
 );
+
+-- secrets by type, see fmd/secretstore.py
+CREATE TABLE IF NOT EXISTS secrets (
+    Name        TEXT PRIMARY KEY,
+    Kind        TEXT NOT NULL CHECK (Kind IN ('hashed', 'obfuscated')),
+    Value       TEXT NOT NULL,
+    Updated_Utc TEXT NOT NULL
+);
+
+-- failed attempts and lock per authentication method, see fmd/auth.py
+CREATE TABLE IF NOT EXISTS auth_state (
+    Method          TEXT PRIMARY KEY,
+    Failed_Attempts INTEGER NOT NULL DEFAULT 0,
+    Locked          INTEGER NOT NULL DEFAULT 0 CHECK (Locked IN (0, 1)),
+    Updated_Utc     TEXT NOT NULL
+);
 """
 
 
@@ -130,9 +147,9 @@ def connect(path=None):
     # share this file and it can be replaced underneath a process (e.g. by the
     # one-time data migration), which a cached flag would never notice. Applied
     # directly on this connection (not via init_schema) to avoid recursing back
-    # into connect().
+    # into connect(). Probes the newest table, so an older DB gets upgraded too.
     have_schema = conn.execute(
-        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='runtime'"
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='auth_state'"
     ).fetchone() is not None
     if not have_schema:
         conn.executescript(_SCHEMA)
@@ -160,6 +177,17 @@ class connection(object):
         finally:
             self._conn.close()
         return False
+
+
+@contextlib.contextmanager
+def using(conn=None):
+    """Work on the caller's connection (who then commits), or on an own one that
+    is committed and closed here."""
+    if conn is not None:
+        yield conn
+        return
+    with connection() as own:
+        yield own
 
 
 def init_schema(path=None):
