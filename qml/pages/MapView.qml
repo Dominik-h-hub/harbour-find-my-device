@@ -25,6 +25,10 @@ SilicaFlickable {
 
     PullDownMenu {
         MenuItem {
+            text: qsTr("Setup assistant")
+            onClicked: pageStack.push(Qt.resolvedUrl("wizard/WelcomeStep.qml"))
+        }
+        MenuItem {
             text: qsTr("Settings")
             onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
         }

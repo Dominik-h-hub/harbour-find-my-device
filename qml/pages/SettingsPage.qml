@@ -2,27 +2,39 @@ import QtQuick 2.0
 import QtMultimedia 5.6
 import Sailfish.Silica 1.0
 import "../components"
+import "../components/BackendStrings.js" as BackendStrings
 
-// Secrets (PINs, passwords) are obfuscated by the backend before storage.
+// Sections follow what the user wants to do, not the technology behind it.
+// Secrets (PINs, passwords) are obfuscated by the backend.
 Dialog {
     id: dialog
+    objectName: "settingsPage"
     allowedOrientations: Orientation.Portrait
 
+    // Jump target to open (see openTarget), "" for none.
+    property string target: ""
+
     property var cfg: ({})
+    property var readiness: ({ items: [], summary: "" })
     // Daemon status is derived from DB heartbeats (api.get_daemon_status).
     property var daemonStatus: ({ gps: "unknown", cmd: "unknown",
                                   installed: true, bundled_available: false,
                                   bundled_version: "", daemon_version: "",
                                   update_available: false })
-    // Id of the section that is currently unfolded, "" for none. The daemon
-    // status is the one block you come here to read rather than to change, so
-    // it starts open; everything else is one tap away.
-    property string openSection: "services"
+    // Id of the section that is currently unfolded, "" for none.
+    property string openSection: "status"
 
-    property string totpSecretText: qsTr("(not set)")
-    property string totpUriText: ""
-    property var totpQrMatrix: null
-    property string backupCountText: "0"
+    property int backupCount: 0
+    // Any code that an SMS command could carry, including unsaved input.
+    readonly property bool hasCode: smsPinField.pinSet || smsPinField.complete
+        || (totpSwitch.checked && totpSetup.secret !== "") || backupCount > 0
+    // Tried to switch SMS on without a code.
+    property bool codeMissing: false
+
+    property string remotePinError: ""
+    canAccept: loaded && remotePinError === "" && !pinCheckTimer.running
+               && smsPinField.error === ""
+    property bool loaded: false
 
     ListModel { id: ringToneModel }
 
@@ -33,29 +45,104 @@ Dialog {
         Bridge.call("get_settings", [], function (data) {
             cfg = data || {};
             loadFields();
+            loaded = true;
+            if (target !== "") openTarget(target);
         });
-        refreshDaemonStatus();
         loadRingTones();
     }
 
     // Stop any preview that is still playing when leaving the page.
     Component.onDestruction: previewPlayer.stop()
 
-    function refreshDaemonStatus() {
+    // --- jump targets -------------------------------------------------------
+    // Fixed ids, used by notifications, checklist and setup assistant. A new
+    // channel adds "channel-<name>".
+    function openTarget(id) {
+        var places = {
+            "status":        [statusSection, null],
+            "commands":      [commandsSection, null],
+            "sms":           [smsSection, null],
+            "sms-pin":       [smsSection, smsPinField],
+            "sms-totp":      [smsSection, totpSwitch],
+            "sms-backup":    [smsSection, backupHeader],
+            "sms-whitelist": [smsSection, whitelistHeader],
+            "internet":      [internetSection, null],
+            "remote-pin":    [internetSection, pinField],
+            "channel-mqtt":  [internetSection, mqttHeader]
+        };
+        var place = places[id];
+        if (!place) {
+            console.log("unknown jump target " + id);
+            return;
+        }
+        column.forceActiveFocus();   // closes the keyboard
+        openSection = place[0].sectionId;
+        scrollTimer.item = place[1] || place[0];
+        scrollTimer.restart();
+    }
+
+    // Scrolls once the sections have finished folding.
+    Timer {
+        id: scrollTimer
+        property Item item
+        interval: 300
+        onTriggered: {
+            // The dialog header stays on top of the content.
+            var y = item.mapToItem(column, 0, 0).y - Theme.itemSizeMedium;
+            flickable.contentY = Math.max(0, Math.min(y, flickable.contentHeight - flickable.height));
+            if (item === smsPinField) smsPinField.focusField();
+            else if (item === pinField) pinField.forceActiveFocus();
+        }
+    }
+
+    // --- remote PIN ---------------------------------------------------------
+    // The backend checks it against the stored PINs: an old short one may stay.
+    function checkRemotePin() {
+        if (loaded) pinCheckTimer.restart();
+    }
+    Timer {
+        id: pinCheckTimer
+        interval: 400
+        onTriggered: {
+            var checked = pinField.text;
+            Bridge.call("check_remote_pin", [checked], function (error) {
+                if (checked !== pinField.text) return;
+                dialog.remotePinError = error === "too_short" ? qsTr("At least 4 characters")
+                                      : error === "same_as_sms" ? qsTr("Must differ from the SMS PIN")
+                                      : "";
+            });
+        }
+    }
+
+    function applyAuthState(result) {
+        if (!result || !result.state) return;
+        var updated = cfg;
+        updated.sms_auth = result.state;
+        cfg = updated;
+        cfgChanged();
+        refreshStatus();
+    }
+
+    function refreshStatus() {
         Bridge.call("get_daemon_status", [], function (s) {
             if (s) daemonStatus = s;
+        });
+        Bridge.call("get_readiness", [], function (r) {
+            // Unchanged lists are not assigned: that would rebuild the entries.
+            if (r && JSON.stringify(r) !== JSON.stringify(readiness)) readiness = r;
         });
     }
 
     // Poll while the page is visible: the daemons report their state through
     // DB heartbeats, so a state change after a save (or the service showing up
-    // at all) only reaches the UI when we look. Two small SELECTs on a WAL
+    // at all) only reaches the UI when we look. A few small SELECTs on a WAL
     // database -- cheap enough to run every two seconds.
     Timer {
         interval: 2000
         repeat: true
-        running: dialog.status === PageStatus.Active
-        onTriggered: dialog.refreshDaemonStatus()
+        triggeredOnStart: true
+        running: dialog.status === PageStatus.Active && Qt.application.active
+        onTriggered: dialog.refreshStatus()
     }
 
     function daemonStateText(s) {
@@ -68,15 +155,6 @@ Dialog {
         return qsTr("not installed");
     }
 
-    // Stage the bundled daemon RPM into ~/Downloads and hand it to the system
-    // installer dialog (the Harbour-FAQ-approved sideload flow).
-    function installDaemon() {
-        Bridge.call("stage_daemon_rpm", [], function (res) {
-            if (res && res.ok && res.url)
-                Qt.openUrlExternally(res.url);
-        });
-    }
-
     // Degraded mode: daemon-dependent switches don't toggle while the service
     // is missing -- a tap offers the install flow instead. Stored flags remain
     // untouched and apply as soon as the daemon runs.
@@ -86,7 +164,7 @@ Dialog {
             return;
         }
         if (daemonStatus.bundled_available)
-            installDaemon();
+            serviceInstaller.install();
     }
 
     function loadRingTones() {
@@ -138,20 +216,11 @@ Dialog {
         providerCombo.currentIndex = (cfg.tile_provider === "geoapify") ? 1 : 0;
         geoapifyKeyField.text = cfg.geoapify_key || "";
 
-        totpSecretText = cfg.totp_secret ? cfg.totp_secret : qsTr("(not set)");
-        totpUriText = cfg.totp_uri || "";
-        refreshTotpQr();
-        backupCountText = "" + (cfg.backup_codes_unused || 0);
-    }
-
-    function refreshTotpQr() {
-        if (!totpUriText) {
-            totpQrMatrix = null;
-            return;
-        }
-        Bridge.call("qr_matrix", [totpUriText], function (m) {
-            totpQrMatrix = (m && m.rows && m.rows.length > 0) ? m : null;
-        });
+        totpSetup.secret = cfg.totp_secret || "";
+        totpSetup.uri = cfg.totp_uri || "";
+        totpSwitch.checked = cfg.sms_totp_enabled === "1";
+        whitelistSwitch.checked = cfg.sms_whitelist_enabled === "1";
+        backupCount = cfg.backup_codes_unused || 0;
     }
 
     onAccepted: {
@@ -179,6 +248,8 @@ Dialog {
             sms_remote_enabled: smsRemoteSwitch.checked ? "1" : "0",
             sms_gps_enabled: smsGpsSwitch.checked ? "1" : "0",
             sms_whitelist: whitelistField.text,
+            sms_whitelist_enabled: whitelistSwitch.checked ? "1" : "0",
+            sms_totp_enabled: totpSwitch.checked ? "1" : "0",
             tile_provider: providerCombo.currentIndex === 1 ? "geoapify" : "osm",
             geoapify_key: geoapifyKeyField.text
         };
@@ -187,12 +258,16 @@ Dialog {
             values.ring_tone = ringToneModel.get(ri).path;
         previewPlayer.stop();
         var b = Bridge;
+        // First, so that the remote PIN is checked against the new SMS PIN.
+        if (smsPinField.complete)
+            b.call("set_sms_pin", [smsPinField.text, pinField.text]);
         b.call("save_settings", [values], function () {
             b.refreshMapConfig();
         });
     }
 
     SilicaFlickable {
+        id: flickable
         anchors.fill: parent
         contentHeight: column.height
 
@@ -203,15 +278,33 @@ Dialog {
             width: parent.width
             spacing: Theme.paddingSmall
 
-            DialogHeader { title: qsTr("Settings") }
+            DialogHeader {
+                title: qsTr("Settings")
+            }
 
-            // --- daemon status overview --------------------------------------
             SettingsSection {
-                title: qsTr("Background services")
-                sectionId: "services"
+                id: statusSection
+                title: qsTr("Status")
+                sectionId: "status"
                 currentSection: dialog.openSection
                 onToggled: dialog.openSection = expanded ? "" : sectionId
 
+                InfoLabel {
+                    visible: dialog.readiness.summary !== ""
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: BackendStrings.translate(dialog.readiness.summary)
+                }
+                ReadinessList {
+                    items: dialog.readiness.items
+                    onActivated: dialog.openTarget(target)
+                }
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Show emergency card")
+                    onClicked: pageStack.push(Qt.resolvedUrl("EmergencyCardPage.qml"))
+                }
+                SectionHeader { text: qsTr("Background services") }
                 Column {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
@@ -263,69 +356,15 @@ Dialog {
                         id: statusBtn
                         text: qsTr("Refresh")
                         highlighted: true
-                        onClicked: dialog.refreshDaemonStatus()
+                        onClicked: dialog.refreshStatus()
                         anchors.horizontalCenter: parent.horizontalCenter
                     }
 
-                    // --- install flow (daemon missing, bundled RPM available) ----
-                    Label {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        visible: !dialog.daemonStatus.installed
-                                 && dialog.daemonStatus.bundled_available
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.highlightColor
-                        text: qsTr("Remote commands, SMS control and background "
-                                 + "tracking need the background service package. "
-                                 + "It runs outside the app sandbox and contains a "
-                                 + "privileged helper for reboot and SMS replies; "
-                                 + "the system installer will ask you to confirm "
-                                 + "the installation.")
-                    }
-                    Button {
-                        visible: !dialog.daemonStatus.installed
-                                 && dialog.daemonStatus.bundled_available
-                        text: qsTr("Install background service")
-                        highlighted: true
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        onClicked: dialog.installDaemon()
-                    }
-
-                    // --- hint branch (no bundle, e.g. Chum build) ---------------
-                    Label {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        visible: !dialog.daemonStatus.installed
-                                 && !dialog.daemonStatus.bundled_available
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.highlightColor
-                        text: qsTr("Remote commands, SMS control and background "
-                                 + "tracking need the background service. Install "
-                                 + "the package 'harbour-find-my-device-daemon' "
-                                 + "from the same repository this app came from "
-                                 + "(e.g. SailfishOS:Chum).")
-                    }
-
-                    // --- update flow (bundled RPM newer than installed daemon) --
-                    Label {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        visible: dialog.daemonStatus.installed
-                                 && dialog.daemonStatus.update_available
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.highlightColor
-                        text: qsTr("Background service update available "
-                                 + "(installed: %1, new: %2).")
-                              .arg(dialog.daemonStatus.daemon_version)
-                              .arg(dialog.daemonStatus.bundled_version)
-                    }
-                    Button {
-                        visible: dialog.daemonStatus.installed
-                                 && dialog.daemonStatus.update_available
-                        text: qsTr("Update background service")
-                        highlighted: true
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        onClicked: dialog.installDaemon()
+                    ServiceInstaller {
+                        id: serviceInstaller
+                        x: -parent.x
+                        width: parent.width + 2 * parent.x
+                        daemonStatus: dialog.daemonStatus
                     }
 
                     // Two separate labels so each line is its own translation unit and
@@ -347,176 +386,24 @@ Dialog {
                 }
             }
 
-            // --- general -----------------------------------------------------
             SettingsSection {
-                title: qsTr("General")
-                sectionId: "general"
+                id: commandsSection
+                title: qsTr("Allowed commands")
+                sectionId: "commands"
                 currentSection: dialog.openSection
                 onToggled: dialog.openSection = expanded ? "" : sectionId
 
-                BackgroundItem {
-                    id: ownIdLabel
-                    property string value: ""
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(ownIdNameLabel.implicitHeight, ownIdValueLabel.implicitHeight) + Theme.paddingMedium * 2
-                    onClicked: {
-                        Clipboard.text = ownIdLabel.value
-                    }
-                    Label {
-                        id: ownIdNameLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Device-Id")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.primaryColor
-                    }
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.paddingSmall
-                        Label {
-                            id: ownIdValueLabel
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: ownIdLabel.value
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.highlightColor
-                        }
-                        Image {
-                            anchors.verticalCenter: parent.verticalCenter
-                            source: "image://theme/icon-s-clipboard"
-                            sourceSize.width: Theme.iconSizeSmall
-                            sourceSize.height: Theme.iconSizeSmall
-                            opacity: 0.6
-                        }
-                    }
-                }
-                TextField {
-                    id: intervalField
-                    width: parent.width
-                    label: qsTr("GPS query interval (minutes)")
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    validator: IntValidator { bottom: 1; top: 1440 }
+                InfoLabel {
+                    text: qsTr("Commands this phone accepts from others.")
                 }
                 TextSwitch {
-                    id: autoLocSwitch
-                    text: qsTr("Auto-enable location when needed")
-                    description: qsTr("Lets the daemon turn on the system location "
-                                    + "services and accept the agreement.")
-                }
-                TextSwitch {
-                    id: autoDataSwitch
-                    text: qsTr("Auto-enable mobile data when needed")
-                    description: qsTr("Lets the daemon turn on mobile data for a "
-                                    + "position push or photo upload and turn it "
-                                    + "off again afterwards. Not while connected "
-                                    + "to WLAN or roaming.")
-                }
-            }
-
-            // --- GPS at home -------------------------------------------------
-            SettingsSection {
-                title: qsTr("GPS at Home")
-                sectionId: "gpshome"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: qsTr("If both fields are filled and the phone is connected to "
-                             + "this WiFi network, these coordinates are sent instead "
-                             + "of querying GPS (periodic updates and MQTT/SMS commands).")
-                }
-                TextField {
-                    id: fixedWifiField
-                    width: parent.width
-                    label: qsTr("WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G")
-                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                }
-                TextField {
-                    id: fixedCoordsField
-                    width: parent.width
-                    label: qsTr("GPS coordinates to push (latitude, longitude)")
-                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                }
-
-            }
-
-            // --- MQTT --------------------------------------------------------
-            SettingsSection {
-                title: qsTr("MQTT")
-                sectionId: "mqtt"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
-                TextSwitch {
-                    id: mqttSwitch
-                    text: qsTr("Publish coordinates over MQTT")
-                    description: qsTr("Off = the daemon stores locally but does not publish.")
-                }
-                TextField {
-                    id: serverField
-                    width: parent.width
-                    label: qsTr("MQTT server")
-                    placeholderText: qsTr("broker.example.com")
-                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                }
-                TextSwitch {
-                    id: tlsSwitch
-                    text: qsTr("Use TLS")
-                    onCheckedChanged: {
-                        if (portField.text === "8883" || portField.text === "1883")
-                            portField.text = checked ? "8883" : "1883";
-                    }
-                }
-                TextField {
-                    id: mqttUserField
-                    width: parent.width
-                    label: qsTr("MQTT username")
-                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                }
-                PasswordField {
-                    id: mqttPassField
-                    width: parent.width
-                    label: qsTr("MQTT password")
-                    inputMethodHints: Qt.ImhNoPredictiveText
-                }
-                TextField {
-                    id: portField
-                    width: parent.width
-                    label: qsTr("Port")
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    validator: IntValidator { bottom: 1; top: 65535 }
-                }
-                TextSwitch {
-                    id: backgroundSwitch
-                    text: qsTr("Background activity")
-                    description: qsTr("Keep reporting the location while the app is closed "
-                                    + "(the daemon 'GPS service' runs).")
+                    id: smsGpsSwitch
+                    text: qsTr("Allow command GPS")
+                    description: qsTr("Sends current GPS coordinates via SMS to sender. SMS will NOT be shown under sent messages but notification will be shown. ATTENTION: SMS costs may apply.")
                     automaticCheck: false
                     opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
-                    onClicked: dialog.toggleOrInstall(backgroundSwitch)
+                    onClicked: dialog.toggleOrInstall(smsGpsSwitch)
                 }
-            }
-
-            // --- remote actions ---------------------------------------------
-            SettingsSection {
-                title: qsTr("Remote actions")
-                sectionId: "remote"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
-                PasswordField {
-                    id: pinField
-                    width: parent.width
-                    label: qsTr("PIN for remote access (HMAC secret)")
-                    inputMethodHints: Qt.ImhNoPredictiveText
-                }
-
                 TextSwitch {
                     id: ringSwitch
                     text: qsTr("Allow command RING")
@@ -581,23 +468,6 @@ Dialog {
                     onClicked: dialog.toggleOrInstall(lockSwitch)
                 }
                 TextSwitch {
-                    id: deleteSwitch
-                    text: qsTr("Allow command DELETE (wipe)")
-                    description: qsTr("Will delete all userdata stored under 'home/<user>/' and reboot device afterwards.")
-                    automaticCheck: false
-                    opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
-                    onClicked: dialog.toggleOrInstall(deleteSwitch)
-                }
-            }
-
-            // --- camera ------------------------------------------------------
-            SettingsSection {
-                title: qsTr("Camera")
-                sectionId: "camera"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
-                TextSwitch {
                     id: cameraSwitch
                     text: qsTr("Allow command CAMERA")
                     description: qsTr("A photo can be captured and uploaded to the configured WebDAV server.")
@@ -605,157 +475,88 @@ Dialog {
                     opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
                     onClicked: dialog.toggleOrInstall(cameraSwitch)
                 }
-                TextField {
-                    id: webdavUrlField
-                    width: parent.width
-                    label: qsTr("WebDAV URL (full upload path) for photo upload")
-                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                }
-                TextField {
-                    id: webdavUserField
-                    width: parent.width
-                    label: qsTr("WebDAV username")
-                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-                }
-                PasswordField {
-                    id: webdavPassField
-                    width: parent.width
-                    label: qsTr("WebDAV password")
-                    inputMethodHints: Qt.ImhNoPredictiveText
+                TextSwitch {
+                    id: deleteSwitch
+                    text: qsTr("Allow command DELETE (wipe)")
+                    description: qsTr("Will delete all userdata stored under 'home/<user>/' and reboot device afterwards.")
+                    automaticCheck: false
+                    opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
+                    onClicked: {
+                        if (checked || !dialog.daemonStatus.installed) {
+                            dialog.toggleOrInstall(deleteSwitch);
+                            return;
+                        }
+                        pageStack.push(Qt.resolvedUrl("DeleteWarningDialog.qml"))
+                            .accepted.connect(function () { deleteSwitch.checked = true; });
+                    }
                 }
             }
 
-            // --- SMS ---------------------------------------------------------
             SettingsSection {
-                title: qsTr("SMS")
+                id: smsSection
+                title: qsTr("Remote control via SMS")
                 sectionId: "sms"
                 currentSection: dialog.openSection
                 onToggled: dialog.openSection = expanded ? "" : sectionId
 
-                TextArea {
-                    id: whitelistField
-                    width: parent.width
-                    placeholderText: qsTr("+4915123456789")
-                    description: qsTr("Whitelist (Allowed senders) - one per line")
-                }
                 TextSwitch {
                     id: smsRemoteSwitch
                     text: qsTr("Remote control via SMS")
-                    description: qsTr("Turn on if you want accept SMS commands from the whitelist. "
-                                    + "The current TOTP code is required in SMS commands.")
+                    description: qsTr("Accept commands by SMS, e.g. \"RING 1234\", from any phone.")
                     automaticCheck: false
                     opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
-                    onClicked: dialog.toggleOrInstall(smsRemoteSwitch)
-                }
-                TextSwitch {
-                    id: smsGpsSwitch
-                    text: qsTr("Allow command GPS")
-                    description: qsTr("Sends current GPS coordinates via SMS to sender. SMS will NOT be shown under sent messages but notification will be shown. ATTENTION: SMS costs may apply.")
-                    automaticCheck: false
-                    opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
-                    onClicked: dialog.toggleOrInstall(smsGpsSwitch)
-                }
-            }
-
-            // --- SMS two-factor (TOTP + backup codes) ------------------------
-            SettingsSection {
-                title: qsTr("SMS authentication (TOTP)")
-                sectionId: "totp"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: qsTr("Enrol this secret in a TOTP authenticator app "
-                             + "on OTHER devices. The current code is required "
-                             + "in SMS commands. Keep backup codes safe for use "
-                             + "without an authenticator app.")
-                }
-                BackgroundItem {
-                    id: totpSecretItem
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(totpNameLabel.implicitHeight, totpValueLabel.implicitHeight) + Theme.paddingMedium * 2
-                    enabled: dialog.totpUriText !== ""
-                    onClicked: Clipboard.text = dialog.totpSecretText
-                    Label {
-                        id: totpNameLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("TOTP secret")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.primaryColor
-                    }
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: totpNameLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        spacing: Theme.paddingSmall
-                        layoutDirection: Qt.RightToLeft
-                        Image {
-                            anchors.verticalCenter: parent.verticalCenter
-                            source: "image://theme/icon-s-clipboard"
-                            sourceSize.width: Theme.iconSizeSmall
-                            sourceSize.height: Theme.iconSizeSmall
-                            opacity: 0.6
-                            visible: dialog.totpUriText !== ""
-                        }
-                        Label {
-                            id: totpValueLabel
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(implicitWidth, parent.width - Theme.iconSizeSmall - Theme.paddingSmall)
-                            truncationMode: TruncationMode.Fade
-                            text: dialog.totpSecretText
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.family: Theme.fontFamilyHeading
-                            color: Theme.highlightColor
-                        }
+                    onClicked: {
+                        if (!checked && !dialog.hasCode)
+                            dialog.codeMissing = true;
+                        else
+                            dialog.toggleOrInstall(smsRemoteSwitch);
                     }
                 }
-
-                // Scannable QR code of the otpauth:// URI for a second device.
-                QrCode {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: dialog.totpQrMatrix !== null
-                    matrix: dialog.totpQrMatrix
-                    dimension: Math.min(parent.width - 2 * Theme.horizontalPageMargin,
-                                        Theme.itemSizeHuge * 3)
+                InfoLabel {
+                    warning: true
+                    visible: !dialog.hasCode && (dialog.codeMissing || smsRemoteSwitch.checked)
+                    text: smsRemoteSwitch.checked
+                          ? qsTr("No accepted code is set up anymore: SMS commands will not work.")
+                          : qsTr("Set an SMS PIN or enable authenticator codes first.")
                 }
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
-                    visible: dialog.totpQrMatrix !== null
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: qsTr("Scan with an authenticator app on another device")
+
+                SectionHeader { text: qsTr("Accepted codes") }
+                InfoLabel {
+                    text: qsTr("Every method that you set up here is accepted.")
+                }
+                SmsPinField {
+                    id: smsPinField
+                    authState: dialog.cfg.sms_auth || ({})
+                    remotePin: pinField.text
+                    onUpdated: dialog.applyAuthState(result)
                 }
                 Button {
+                    visible: smsPinField.pinSet
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Generate new TOTP secret")
-                    highlighted: true
-                    onClicked: Bridge.call("rotate_totp_secret", [], function (r) {
-                        if (r) {
-                            dialog.totpSecretText = r.secret;
-                            dialog.totpUriText = r.uri;
-                            dialog.refreshTotpQr();
-                        }
+                    text: qsTr("Remove SMS PIN")
+                    onClicked: Remorse.popupAction(dialog, qsTr("Removing SMS PIN"), function () {
+                        Bridge.call("clear_sms_pin", [], function (r) {
+                            dialog.applyAuthState(r);
+                        });
                     })
                 }
-            }
+                TextSwitch {
+                    id: totpSwitch
+                    text: qsTr("Accept authenticator codes (TOTP)")
+                    onClicked: if (checked && totpSetup.secret === "") totpSetup.generate()
+                }
+                Column {
+                    width: parent.width
+                    spacing: Theme.paddingSmall
+                    visible: totpSwitch.checked
 
-            SettingsSection {
-                title: qsTr("SMS - Backup Codes")
-                sectionId: "backup"
-                currentSection: dialog.openSection
-                onToggled: dialog.openSection = expanded ? "" : sectionId
-
+                    InfoLabel {
+                        text: qsTr("Enrol this secret in a TOTP authenticator app on OTHER "
+                                 + "devices. Its current code can then be used in SMS commands.")
+                    }
+                    TotpSetup { id: totpSetup }
+                }
+                SectionHeader { id: backupHeader; text: qsTr("Backup codes") }
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
@@ -783,7 +584,7 @@ Dialog {
                         Label {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            text: dialog.backupCountText
+                            text: "" + dialog.backupCount
                             font.pixelSize: Theme.fontSizeSmall
                             color: Theme.highlightColor
                         }
@@ -797,20 +598,202 @@ Dialog {
                     color: Theme.primaryColor
                     onClicked: Bridge.call("regenerate_backup_codes", [], function (codes) {
                         if (codes) {
-                            dialog.backupCountText = "" + codes.length;
+                            dialog.backupCount = codes.length;
                             pageStack.push(Qt.resolvedUrl("BackupCodesPage.qml"), { codes: codes });
                         }
                     })
                 }
+                SectionHeader { id: whitelistHeader; text: qsTr("Allowed senders") }
+                TextSwitch {
+                    id: whitelistSwitch
+                    text: qsTr("Accept SMS commands from certain numbers only")
+                    description: qsTr("Off: commands with a valid code work from any phone, also from a borrowed one.")
+                }
+                TextArea {
+                    id: whitelistField
+                    width: parent.width
+                    visible: whitelistSwitch.checked
+                    placeholderText: qsTr("+4915123456789")
+                    description: qsTr("Whitelist (Allowed senders) - one per line")
+                }
+                InfoLabel {
+                    warning: true
+                    visible: whitelistSwitch.checked && whitelistField.text.trim() === ""
+                    text: qsTr("The list is empty: all SMS commands are ignored.")
+                }
             }
 
-            // --- map ---------------------------------------------------------
             SettingsSection {
-                title: qsTr("Map")
-                sectionId: "map"
+                id: internetSection
+                title: qsTr("Internet connection")
+                sectionId: "internet"
                 currentSection: dialog.openSection
                 onToggled: dialog.openSection = expanded ? "" : sectionId
 
+                InfoLabel {
+                    text: qsTr("Locate and control your devices over the internet: live "
+                             + "positions on the map, commands without SMS, paired devices, "
+                             + "and integration with home automation or your own client. "
+                             + "MQTT needs a broker (your own or hosted).")
+                }
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("User Manual")
+                    onClicked: Qt.openUrlExternally("https://github.com/Dominik-h-hub/harbour-find-my-device/blob/main/docs/USER-GUIDE.md#internet-connection")
+                }
+                BackgroundItem {
+                    id: ownIdLabel
+                    property string value: ""
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    height: Math.max(ownIdNameLabel.implicitHeight, ownIdValueLabel.implicitHeight) + Theme.paddingMedium * 2
+                    onClicked: {
+                        Clipboard.text = ownIdLabel.value
+                    }
+                    Label {
+                        id: ownIdNameLabel
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Device-Id")
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.primaryColor
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theme.paddingSmall
+                        Label {
+                            id: ownIdValueLabel
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: ownIdLabel.value
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.highlightColor
+                        }
+                        Image {
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: "image://theme/icon-s-clipboard"
+                            sourceSize.width: Theme.iconSizeSmall
+                            sourceSize.height: Theme.iconSizeSmall
+                            opacity: 0.6
+                        }
+                    }
+                }
+                PasswordField {
+                    id: pinField
+                    width: parent.width
+                    label: dialog.remotePinError !== "" ? dialog.remotePinError
+                                                        : qsTr("PIN for remote access (HMAC secret)")
+                    errorHighlight: dialog.remotePinError !== ""
+                    inputMethodHints: Qt.ImhNoPredictiveText
+                    onTextChanged: dialog.checkRemotePin()
+                }
+                InfoLabel {
+                    text: qsTr("At least 4 characters. After a change, enter the new PIN on "
+                             + "all devices that are paired with this one, too.")
+                }
+                TextSwitch {
+                    id: backgroundSwitch
+                    text: qsTr("Background activity")
+                    description: qsTr("Keep reporting the location while the app is closed "
+                                    + "(the daemon 'GPS service' runs).")
+                    automaticCheck: false
+                    opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
+                    onClicked: dialog.toggleOrInstall(backgroundSwitch)
+                }
+                SectionHeader { id: mqttHeader; text: qsTr("MQTT") }
+                TextSwitch {
+                    id: mqttSwitch
+                    text: qsTr("Publish coordinates over MQTT")
+                    description: qsTr("Off = the daemon stores locally but does not publish.")
+                }
+                TextField {
+                    id: serverField
+                    width: parent.width
+                    label: qsTr("MQTT server")
+                    placeholderText: qsTr("broker.example.com")
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                }
+                TextSwitch {
+                    id: tlsSwitch
+                    text: qsTr("Use TLS")
+                    onCheckedChanged: {
+                        if (portField.text === "8883" || portField.text === "1883")
+                            portField.text = checked ? "8883" : "1883";
+                    }
+                }
+                TextField {
+                    id: mqttUserField
+                    width: parent.width
+                    label: qsTr("MQTT username")
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                }
+                PasswordField {
+                    id: mqttPassField
+                    width: parent.width
+                    label: qsTr("MQTT password")
+                    inputMethodHints: Qt.ImhNoPredictiveText
+                }
+                TextField {
+                    id: portField
+                    width: parent.width
+                    label: qsTr("Port")
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: IntValidator { bottom: 1; top: 65535 }
+                }
+            }
+
+            SettingsSection {
+                id: advancedSection
+                title: qsTr("Advanced")
+                sectionId: "advanced"
+                currentSection: dialog.openSection
+                onToggled: dialog.openSection = expanded ? "" : sectionId
+
+                TextField {
+                    id: intervalField
+                    width: parent.width
+                    label: qsTr("GPS query interval (minutes)")
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: IntValidator { bottom: 1; top: 1440 }
+                }
+                TextSwitch {
+                    id: autoLocSwitch
+                    text: qsTr("Auto-enable location when needed")
+                    description: qsTr("Lets the daemon turn on the system location "
+                                    + "services and accept the agreement.")
+                }
+                TextSwitch {
+                    id: autoDataSwitch
+                    text: qsTr("Auto-enable mobile data when needed")
+                    description: qsTr("Lets the daemon turn on mobile data for a "
+                                    + "position push or photo upload and turn it "
+                                    + "off again afterwards. Not while connected "
+                                    + "to WLAN or roaming.")
+                }
+                SectionHeader { text: qsTr("GPS at Home") }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    text: qsTr("If both fields are filled and the phone is connected to "
+                             + "this WiFi network, these coordinates are sent instead "
+                             + "of querying GPS (periodic updates and MQTT/SMS commands).")
+                }
+                TextField {
+                    id: fixedWifiField
+                    width: parent.width
+                    label: qsTr("WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G")
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                }
+                TextField {
+                    id: fixedCoordsField
+                    width: parent.width
+                    label: qsTr("GPS coordinates to push (latitude, longitude)")
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                }
+                SectionHeader { text: qsTr("Map") }
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
@@ -836,6 +819,25 @@ Dialog {
                     width: parent.width
                     label: qsTr("Geoapify API key (optional)")
                     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                }
+                SectionHeader { text: qsTr("Photo upload (CAMERA)") }
+                TextField {
+                    id: webdavUrlField
+                    width: parent.width
+                    label: qsTr("WebDAV URL (full upload path) for photo upload")
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                }
+                TextField {
+                    id: webdavUserField
+                    width: parent.width
+                    label: qsTr("WebDAV username")
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                }
+                PasswordField {
+                    id: webdavPassField
+                    width: parent.width
+                    label: qsTr("WebDAV password")
+                    inputMethodHints: Qt.ImhNoPredictiveText
                 }
             }
 
