@@ -138,92 +138,117 @@
         <translation>Code für SMS-Befehle eingerichtet</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="11"/>
-        <source>MQTT configured</source>
-        <translation>MQTT eingerichtet</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/BackendStrings.js" line="12"/>
-        <source>MQTT: optional, for locating and control over the internet</source>
-        <translation>MQTT: optional, für Ortung und Steuerung über das Internet</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/BackendStrings.js" line="13"/>
+        <location filename="../qml/components/BackendStrings.js" line="14"/>
         <source>No code for SMS commands set up</source>
         <translation>Kein Code für SMS-Befehle eingerichtet</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="14"/>
+        <location filename="../qml/components/BackendStrings.js" line="15"/>
         <source>No command is allowed</source>
         <translation>Kein Befehl ist erlaubt</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="15"/>
+        <location filename="../qml/components/BackendStrings.js" line="19"/>
         <source>Radar is ready – your phone can be found over the internet.</source>
         <translation>Radar ist bereit – dein Handy kann über das Internet gefunden werden.</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="16"/>
+        <location filename="../qml/components/BackendStrings.js" line="21"/>
         <source>Radar is ready – your phone can be found via SMS.</source>
         <translation>Radar ist bereit – dein Handy kann per SMS gefunden werden.</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="17"/>
-        <source>Remote PIN is long enough</source>
-        <translation>PIN für Fernzugriff ist lang genug</translation>
-    </message>
-    <message>
-        <location filename="../qml/components/BackendStrings.js" line="18"/>
+        <location filename="../qml/components/BackendStrings.js" line="23"/>
         <source>Remote PIN is shorter than 4 characters, change it</source>
         <translation>PIN für Fernzugriff hat weniger als 4 Zeichen, bitte ändern</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="19"/>
+        <location filename="../qml/components/BackendStrings.js" line="24"/>
         <source>Remote control via SMS is off</source>
         <translation>Remote-Commands per SMS sind aus</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="20"/>
+        <location filename="../qml/components/BackendStrings.js" line="25"/>
         <source>Remote control via SMS is on</source>
         <translation>Remote-Commands per SMS sind an</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="21"/>
+        <location filename="../qml/components/BackendStrings.js" line="26"/>
         <source>SMS PIN is locked, unlock it</source>
         <translation>SMS-PIN ist gesperrt, bitte entsperren</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="22"/>
-        <source>SMS PIN is not locked</source>
-        <translation>SMS-PIN ist nicht gesperrt</translation>
+        <location filename="../qml/components/BackendStrings.js" line="11"/>
+        <source>Internet connection (MQTT) is off</source>
+        <translation>Internetverbindung (MQTT) ist aus</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="23"/>
+        <location filename="../qml/components/BackendStrings.js" line="12"/>
+        <source>Internet connection (MQTT) is set up</source>
+        <translation>Internetverbindung (MQTT) ist eingerichtet</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="13"/>
+        <source>Internet connection (MQTT): no server entered</source>
+        <translation>Internetverbindung (MQTT): kein Server eingetragen</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="16"/>
+        <source>No remote PIN: commands over the internet are rejected</source>
+        <translation>Keine Fernzugriffs-PIN: Befehle über das Internet werden abgelehnt</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="17"/>
+        <source>Position is not sent regularly over the internet</source>
+        <translation>Position wird nicht regelmäßig über das Internet gesendet</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="18"/>
+        <source>Position is sent regularly over the internet</source>
+        <translation>Position wird regelmäßig über das Internet gesendet</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="20"/>
+        <source>Radar is ready – your phone can be found via SMS and over the internet.</source>
+        <translation>Radar ist bereit – dein Handy kann per SMS und über das Internet gefunden werden.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="22"/>
+        <source>Remote PIN for commands over the internet is set</source>
+        <translation>Fernzugriffs-PIN für Befehle über das Internet ist gesetzt</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="27"/>
         <source>Send an SMS from any phone</source>
         <translation>SMS von einem beliebigen Handy senden</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="24"/>
+        <location filename="../qml/components/BackendStrings.js" line="28"/>
+        <source>Turn on SMS or the internet connection, one is enough</source>
+        <translation>SMS oder Internetverbindung einschalten, eins davon reicht</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/BackendStrings.js" line="29"/>
         <source>locks the screen</source>
         <translation>sperrt den Bildschirm</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="25"/>
+        <location filename="../qml/components/BackendStrings.js" line="30"/>
         <source>replies with the position</source>
         <translation>antwortet mit der Position</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="26"/>
+        <location filename="../qml/components/BackendStrings.js" line="31"/>
         <source>rings for 60 seconds</source>
         <translation>klingelt 60 Sekunden lang</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="27"/>
+        <location filename="../qml/components/BackendStrings.js" line="32"/>
         <source>takes a photo and uploads it</source>
         <translation>macht ein Foto und lädt es hoch</translation>
     </message>
     <message>
-        <location filename="../qml/components/BackendStrings.js" line="28"/>
+        <location filename="../qml/components/BackendStrings.js" line="33"/>
         <source>wipes all user data</source>
         <translation>löscht alle Benutzerdaten</translation>
     </message>
@@ -867,8 +892,8 @@
     </message>
     <message>
         <location filename="../qml/components/EmergencyCard.qml" line="76"/>
-        <source>There is no way to find this phone yet. Set up the remote control via SMS first.</source>
-        <translation>Dieses Handy kann noch nicht gefunden werden. Richte zuerst die Remote-Commands per SMS ein.</translation>
+        <source>This card lists the SMS commands. It is empty because the remote control via SMS is off or no command is allowed.</source>
+        <translation>Diese Karte listet die SMS-Befehle auf. Sie ist leer, weil die Fernsteuerung per SMS aus ist oder kein Befehl erlaubt ist.</translation>
     </message>
     <message>
         <location filename="../qml/components/EmergencyCard.qml" line="120"/>
@@ -1069,8 +1094,8 @@
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="100"/>
-        <source>Your phone cannot be found yet</source>
-        <translation>Dein Handy kann noch nicht gefunden werden</translation>
+        <source>Radar is not fully set up yet</source>
+        <translation>Radar ist noch nicht vollständig eingerichtet</translation>
     </message>
 </context>
 <context>
@@ -1298,12 +1323,12 @@
         <translation>MQTT</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="110"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="111"/>
         <source>At least 4 characters</source>
         <translation>Mindestens 4 Zeichen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="111"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="112"/>
         <source>Must differ from the SMS PIN</source>
         <translation>Muss sich von der SMS-PIN unterscheiden</translation>
     </message>
@@ -1324,8 +1349,13 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="398"/>
-        <source>Commands this phone accepts from others.</source>
-        <translation>Befehle, die dieses Handy von anderen annimmt.</translation>
+        <source>Commands this phone accepts from others, no matter whether they arrive by SMS or over the internet.</source>
+        <translation>Befehle, die dieses Handy von anderen annimmt, egal ob sie per SMS oder über das Internet kommen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="403"/>
+        <source>Sends the current GPS coordinates, by SMS to the sender or over the internet. The SMS will NOT be shown under sent messages, but a notification will. ATTENTION: SMS costs may apply.</source>
+        <translation>Sendet die aktuellen GPS-Koordinaten, per SMS an den Absender oder über das Internet. Die SMS erscheint NICHT unter den gesendeten Nachrichten, aber eine Benachrichtigung wird angezeigt. ACHTUNG: Es können SMS-Kosten anfallen.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="506"/>
@@ -1381,11 +1411,6 @@
         <location filename="../qml/pages/SettingsPage.qml" line="607"/>
         <source>Allowed senders</source>
         <translation>Erlaubte Absender</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="610"/>
-        <source>Accept SMS commands only from certain numbers</source>
-        <translation>SMS-Befehle nur von bestimmten Nummern akzeptieren</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="611"/>
@@ -1544,6 +1569,11 @@
         <translation>Backup-Codes neu generieren</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="610"/>
+        <source>Accept SMS commands from certain numbers only</source>
+        <translation>SMS-Befehle nur von bestimmten Nummern akzeptieren</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="748"/>
         <source>Advanced</source>
         <translation>Erweitert</translation>
@@ -1603,11 +1633,6 @@
         <location filename="../qml/pages/SettingsPage.qml" line="972"/>
         <source>User Manual</source>
         <translation>Benutzerhandbuch</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="403"/>
-        <source>Sends current GPS coordinates via SMS to sender. SMS will NOT be shown under sent messages but notification will be shown. ATTENTION: SMS costs may apply.</source>
-        <translation>Sendet die aktuellen GPS-Koordinaten per SMS an den Absender. Die SMS erscheint NICHT unter den gesendeten Nachrichten, aber eine Benachrichtigung wird angezeigt. ACHTUNG: SMS-Kosten können anfallen.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="410"/>

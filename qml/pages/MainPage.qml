@@ -97,7 +97,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Your phone cannot be found yet")
+                text: qsTr("Radar is not fully set up yet")
             }
             ReadinessList {
                 compact: true

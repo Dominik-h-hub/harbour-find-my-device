@@ -68,6 +68,7 @@ Dialog {
             "sms-whitelist": [smsSection, whitelistHeader],
             "internet":      [internetSection, null],
             "remote-pin":    [internetSection, pinField],
+            "background":    [internetSection, backgroundSwitch],
             "channel-mqtt":  [internetSection, mqttHeader]
         };
         var place = places[id];
@@ -394,12 +395,12 @@ Dialog {
                 onToggled: dialog.openSection = expanded ? "" : sectionId
 
                 InfoLabel {
-                    text: qsTr("Commands this phone accepts from others.")
+                    text: qsTr("Commands this phone accepts from others, no matter whether they arrive by SMS or over the internet.")
                 }
                 TextSwitch {
                     id: smsGpsSwitch
                     text: qsTr("Allow command GPS")
-                    description: qsTr("Sends current GPS coordinates via SMS to sender. SMS will NOT be shown under sent messages but notification will be shown. ATTENTION: SMS costs may apply.")
+                    description: qsTr("Sends the current GPS coordinates, by SMS to the sender or over the internet. The SMS will NOT be shown under sent messages, but a notification will. ATTENTION: SMS costs may apply.")
                     automaticCheck: false
                     opacity: dialog.daemonStatus.installed ? 1.0 : Theme.opacityLow
                     onClicked: dialog.toggleOrInstall(smsGpsSwitch)

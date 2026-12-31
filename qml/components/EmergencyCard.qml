@@ -73,7 +73,7 @@ Column {
     InfoLabel {
         visible: root.card.ways.length === 0
         warning: true
-        text: qsTr("There is no way to find this phone yet. Set up the remote control via SMS first.")
+        text: qsTr("This card lists the SMS commands. It is empty because the remote control via SMS is off or no command is allowed.")
     }
 
     Repeater {

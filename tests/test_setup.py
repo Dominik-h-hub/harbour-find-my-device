@@ -106,7 +106,7 @@ def simple_setup():
 def test_checklist_fresh_and_after_assistant(database):
     migrations.prepare()
     assert states(installed=False) == {
-        "service": "warn", "sms": "warn", "code": "warn", "commands": "warn",
+        "service": "warn", "way": "warn", "commands": "warn", "sms": "info",
         "channel-mqtt": "info"}
     simple_setup()
     items = readiness.checklist(True)
@@ -121,18 +121,85 @@ def test_checklist_locked_and_short_pin(database):
     for _ in range(10):
         auth.authorize("sms", "GPS", "wrong")
     devices.update_device(devices.own_device_id(), pin="12")
+    settings.set_many({settings.MQTT_ENABLED: "1", settings.MQTT_SERVER: "b"})
     s = states()
     assert s["sms-pin-lock"] == "warn" and s["remote-pin"] == "warn"
 
 
-def test_mqtt_only_user_is_not_nagged_about_sms(database):
+READY = "Radar is ready – your phone can be found "
+MQTT = {settings.MQTT_ENABLED: "1", settings.MQTT_SERVER: "b"}
+
+
+@pytest.mark.parametrize("sms,pin,values,open_items,ready", [
+    # internet only
+    (False, "abcdef", dict(MQTT, ring_enabled="1"), [], "over the internet."),
+    (False, "", dict(MQTT, background_enabled="1"), [], "over the internet."),
+    (False, "", dict(MQTT, ring_enabled="1"), ["remote-pin"], None),
+    (False, "abcdef", MQTT, ["commands"], None),
+    (False, "abcdef", {"mqtt_enabled": "1", "ring_enabled": "1"},
+     ["channel-mqtt"], None),
+    # SMS only
+    (True, "", {}, [], "via SMS."),
+    (True, "", {"background_enabled": "1"}, [], "via SMS."),
+    # both; MQTT without PIN and reporting only shows other devices
+    (True, "abcdef", MQTT, [], "via SMS and over the internet."),
+    (True, "", dict(MQTT, background_enabled="1"), [],
+     "via SMS and over the internet."),
+    (True, "", MQTT, [], "via SMS."),
+    # none, the leftovers of an old setup do not count
+    (False, "abcdef", {"mqtt_server": "b", "ring_enabled": "1",
+                       "background_enabled": "1"}, ["way"], None),
+])
+def test_one_way_is_enough(database, sms, pin, values, open_items, ready):
     migrations.prepare()
-    devices.update_device(devices.own_device_id(), pin="abcdef")
-    settings.set_many({settings.MQTT_ENABLED: "1", settings.MQTT_SERVER: "b",
-                       settings.RING_ENABLED: "1"})
+    if sms:
+        simple_setup()
+    if pin:
+        devices.update_device(devices.own_device_id(), pin=pin)
+    settings.set_many(values)
     items = readiness.checklist(True)
-    assert "warn" not in [i["state"] for i in items]
-    assert "internet" in readiness.summary(items)
+    assert [i["id"] for i in items if i["state"] == "warn"] == open_items
+    assert readiness.summary(items) == (READY + ready if ready else "")
+    with open(os.path.join(ROOT, "qml/components/BackendStrings.js"),
+              encoding="utf-8") as fh:
+        listed = fh.read()
+    for text in [i["label"] for i in items] + [readiness.summary(items)]:
+        assert '"%s"' % text in listed or text == ""
+
+
+@pytest.mark.parametrize("sms,values,open_items,ready", [
+    (False, {"background_enabled": "1"}, [], "over the internet."),
+    # It takes no commands, so without reporting nothing can be found.
+    (False, {"ring_enabled": "1"}, ["reporting"], None),
+    (True, {}, [], "via SMS."),
+    (True, {"background_enabled": "1"}, [], "via SMS and over the internet."),
+    (False, dict(MQTT, ring_enabled="1"), ["remote-pin"], None),
+])
+def test_new_internet_channel_that_only_sends(database, monkeypatch, sms, values,
+                                              open_items, ready):
+    item = readiness._item("channel-new", readiness.OK, "New", "channel-new")
+    monkeypatch.setattr(
+        readiness, "INTERNET_CHANNELS", readiness.INTERNET_CHANNELS
+        + (lambda: {"item": item, "on": True, "commands": False},))
+    migrations.prepare()
+    if sms:
+        simple_setup()
+    settings.set_many(values)
+    items = readiness.checklist(True)
+    assert item in items
+    assert [i["id"] for i in items if i["state"] == "warn"] == open_items
+    assert readiness.summary(items) == (READY + ready if ready else "")
+
+
+def test_checklist_targets_exist():
+    with open(os.path.join(ROOT, "qml/pages/SettingsPage.qml"),
+              encoding="utf-8") as fh:
+        page = fh.read()
+    with open(os.path.join(ROOT, "qml/utilities/fmd/readiness.py"),
+              encoding="utf-8") as fh:
+        targets = re.findall(r'(?<=\s)"([a-z-]+)"\)', fh.read())
+    assert "background" in targets
+    assert not [t for t in targets if '"%s":' % t not in page]
 
 
 def test_emergency_card(database):
