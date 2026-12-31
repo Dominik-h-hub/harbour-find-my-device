@@ -1,0 +1,17 @@
+// Example, belongs to radar.items. Put radar_command.py and radar_command.ini
+// into /etc/openhab/scripts/.
+
+rule "Radar: ring phone"
+when
+    Item Radar_Ring received command
+then
+    val cmd = if (receivedCommand == ON) "RING" else "STOP_RING"
+    executeCommandLine(Duration.ofSeconds(15), "python3", "/etc/openhab/scripts/radar_command.py", cmd)
+end
+
+rule "Radar: phone offline"
+when
+    Item Radar_Heartbeat changed to UNDEF
+then
+    logInfo("radar", "The phone has not been reachable for 15 minutes")
+end

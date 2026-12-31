@@ -1,0 +1,14 @@
+// Example. Needs the MQTT binding and the JSONPATH and JINJA transformations.
+// Replace the broker data and dfgh234344 (Device-Id from the Radar settings).
+
+Bridge mqtt:broker:radar "MQTT broker" [ host="broker.example.com", port=8883, secure=true, username="mqttuser", password="mqttpassword" ] {
+    Thing topic phone "Radar phone" {
+    Channels:
+        Type location : position  "Position"      [ stateTopic="fmd/dfgh234344", transformationPattern="JINJA:{{value_json.lat}},{{value_json.lon}}" ]
+        Type number   : accuracy  "Accuracy"      [ stateTopic="fmd/dfgh234344", transformationPattern="JSONPATH:$.accuracy" ]
+        Type number   : battery   "Battery"       [ stateTopic="fmd/dfgh234344", transformationPattern="JSONPATH:$.battery" ]
+        Type datetime : lastfix   "Last fix"      [ stateTopic="fmd/dfgh234344", transformationPattern="JSONPATH:$.timestamp_utc" ]
+        Type number   : heartbeat "Heartbeat"     [ stateTopic="fmd/dfgh234344/hc", transformationPattern="JSONPATH:$.t" ]
+        Type string   : result    "Last result"   [ stateTopic="fmd/dfgh234344/cmd/ack", transformationPattern="JSONPATH:$.result" ]
+    }
+}

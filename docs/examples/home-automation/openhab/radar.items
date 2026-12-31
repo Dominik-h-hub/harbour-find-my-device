@@ -1,0 +1,15 @@
+// Example, belongs to radar.things.
+
+Location Radar_Position  "Phone position"               { channel="mqtt:topic:radar:phone:position" }
+Number   Radar_Accuracy  "Accuracy [%.0f m]"            { channel="mqtt:topic:radar:phone:accuracy" }
+Number   Radar_Battery   "Battery [%.0f %%]"            { channel="mqtt:topic:radar:phone:battery" }
+DateTime Radar_LastFix   "Last fix [%1$td.%1$tm. %1$tR]" { channel="mqtt:topic:radar:phone:lastfix" }
+
+// Becomes UNDEF when the phone has been offline for 15 minutes. Shorter values
+// give false alarms: a sleeping phone delays its beats.
+Number   Radar_Heartbeat "Heartbeat"                    { channel="mqtt:topic:radar:phone:heartbeat", expire="15m" }
+
+String   Radar_Result    "Last command result [%s]"     { channel="mqtt:topic:radar:phone:result" }
+
+// Handled in radar.rules: ON = RING, OFF = STOP_RING.
+Switch   Radar_Ring      "Ring phone"                   { autoupdate="false" }
