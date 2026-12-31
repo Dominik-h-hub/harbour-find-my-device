@@ -1,0 +1,11 @@
+# Copy to radar_command.ini and make it readable only for the user that runs
+# your home automation (chmod 600): whoever reads the PIN can send commands.
+[radar]
+device_id = dfgh234344
+# "PIN for remote access" of the phone, not the SMS PIN
+pin = change-me
+host = broker.example.com
+port = 8883
+tls = yes
+username = mqttuser
+password = mqttpassword
