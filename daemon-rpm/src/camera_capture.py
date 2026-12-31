@@ -397,11 +397,32 @@ def capture_to_file(which=CAMERA_BACK, out_path=None,
     return CaptureResult(success, out_path, size, st["error"], st["vf"])
 
 
+def _encode_url(url):
+    """Percent-encode the path (spaces, umlauts); urllib rejects them raw.
+
+    Unquoted first, so an already encoded URL is not encoded twice. As bytes,
+    because escapes that are not valid UTF-8 (e.g. %FC) must survive.
+    """
+    import urllib.parse
+    parts = urllib.parse.urlsplit(url)
+    path = urllib.parse.quote(urllib.parse.unquote_to_bytes(parts.path), safe="/")
+    return urllib.parse.urlunsplit(parts._replace(path=path))
+
+
+def _user_agent():
+    """Own User-Agent: Cloudflare blocks urllib's default one with a 403."""
+    from fmd import runtime
+    version = runtime.read_version_file(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION"))
+    return "harbour-find-my-device" + ("/" + version if version else "")
+
+
 def upload_webdav(local_path, url, username, password, timeout=30):
     """Upload a file to WebDAV via HTTP PUT (stdlib only, no extra deps).
 
     `url` should be the full target URL including the filename, e.g.
     https://dav.example.com/fmd/myphone_20260616_back.jpg
+    Its path may be percent-encoded or not.
     Returns True on 2xx.
     """
     import base64
@@ -411,14 +432,15 @@ def upload_webdav(local_path, url, username, password, timeout=30):
     safe_url = _safe_url(url)
     with open(local_path, "rb") as fh:
         data = fh.read()
-    req = urllib.request.Request(url, data=data, method="PUT")
     token = base64.b64encode("{}:{}".format(username, password).encode()).decode()
-    req.add_header("Authorization", "Basic " + token)
-    req.add_header("Content-Type", "image/jpeg")
     log.info("webdav upload start: %s (%d bytes, timeout %ss)",
              safe_url, len(data), timeout)
     t0 = time.monotonic()
     try:
+        req = urllib.request.Request(_encode_url(url), data=data, method="PUT")
+        req.add_header("Authorization", "Basic " + token)
+        req.add_header("Content-Type", "image/jpeg")
+        req.add_header("User-Agent", _user_agent())
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ok = 200 <= resp.status < 300
             log.info("webdav upload %s -> HTTP %s %s (%.2fs)", safe_url,

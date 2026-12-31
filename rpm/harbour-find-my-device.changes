@@ -31,6 +31,8 @@
 - CHANGED: Rejected commands are combined into one notification.
 - FIX: GPS reply by SMS works on phones with an empty SIM slot and uses the SIM that got the command.
 - FIX: Notification of the GPS command shows whether the SMS reply was really sent.
+- FIX: Photo upload works with spaces and umlauts in the WebDAV URL.
+- FIX: Photo upload is no longer blocked by Cloudflare (own User-Agent).
 
 * Sat Oct 31 2026 Dominik Heidinger <dominikh@atomicmail.io> 2.2-2
 - CHANGED: Moved tab bar from main page to bottom due to jolla phone notch.

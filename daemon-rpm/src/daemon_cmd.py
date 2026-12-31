@@ -480,7 +480,7 @@ class CommandExecutor(object):
 
     def _do_camera(self, arg):
         which = arg if arg in ("front", "back") else "back"
-        url = settings.get(settings.WEBDAV_URL)
+        url = (settings.get(settings.WEBDAV_URL) or "").strip()
         user = settings.get(settings.WEBDAV_USERNAME)
         password = settings.get(settings.WEBDAV_PASSWORD)
         # Presence only -- never log the values.
@@ -577,7 +577,7 @@ class CommandExecutor(object):
         files = self.pending_uploads()
         if not files:
             return
-        url = settings.get(settings.WEBDAV_URL)
+        url = (settings.get(settings.WEBDAV_URL) or "").strip()
         user = settings.get(settings.WEBDAV_USERNAME)
         password = settings.get(settings.WEBDAV_PASSWORD)
         if not (url and user):
