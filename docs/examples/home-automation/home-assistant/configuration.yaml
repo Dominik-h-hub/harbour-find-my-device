@@ -1,0 +1,49 @@
+# Example. Add these blocks to your configuration.yaml. The MQTT integration has
+# to be connected to the broker that Radar uses. Replace dfgh234344 with the
+# Device-Id from the Radar settings.
+
+mqtt:
+  device_tracker:
+    - name: "Radar phone"
+      unique_id: radar_phone_location
+      source_type: gps
+      json_attributes_topic: "fmd/dfgh234344"
+      json_attributes_template: >-
+        {{ {"latitude": value_json.lat,
+            "longitude": value_json.lon,
+            "gps_accuracy": value_json.accuracy | default(0, true),
+            "battery_level": value_json.battery} | tojson }}
+
+  sensor:
+    - name: "Radar phone battery"
+      unique_id: radar_phone_battery
+      state_topic: "fmd/dfgh234344"
+      value_template: "{{ value_json.battery }}"
+      device_class: battery
+      unit_of_measurement: "%"
+    - name: "Radar phone last fix"
+      unique_id: radar_phone_last_fix
+      state_topic: "fmd/dfgh234344"
+      value_template: "{{ value_json.timestamp_utc }}"
+      device_class: timestamp
+    - name: "Radar phone last command result"
+      unique_id: radar_phone_last_result
+      state_topic: "fmd/dfgh234344/cmd/ack"
+      value_template: "{{ value_json.cmd }}: {{ value_json.result }}"
+
+  binary_sensor:
+    # Off when the phone has been offline for 15 minutes. Shorter values give
+    # false alarms: a sleeping phone delays its beats.
+    - name: "Radar phone online"
+      unique_id: radar_phone_online
+      state_topic: "fmd/dfgh234344/hc"
+      value_template: "ON"
+      off_delay: 900
+      device_class: connectivity
+
+# Put radar_command.py and radar_command.ini into /config/scripts/. Use the
+# actions shell_command.radar_ring and shell_command.radar_stop_ring for a
+# dashboard button.
+shell_command:
+  radar_ring: "python3 /config/scripts/radar_command.py RING"
+  radar_stop_ring: "python3 /config/scripts/radar_command.py STOP_RING"
