@@ -26,17 +26,17 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="146"/>
         <source>Shown commands</source>
-        <translation type="unfinished"></translation>
+        <translation>Näytetyt komennot</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>Request the current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyydä nykyistä sijaintia</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
@@ -46,7 +46,7 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
         <source>Let the device ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna laitteen soida</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
@@ -56,7 +56,7 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
         <source>Lock the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukitse näyttö</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
@@ -66,22 +66,22 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
         <source>Take a photo (back and front camera)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota kuva (etu- ja takakameralla)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>DELETE</source>
-        <translation type="unfinished">POISTA</translation>
+        <translation>POISTA</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>Wipe the device (long-press menu)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjää laite (paina pitkään menua)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="173"/>
         <source>Hidden commands only disappear from this app. What the remote device accepts is set in its own settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Piilotetut komennot katoavat vain tästä sovelluksesta. Etälaitteen hyväksymät komennot asetetaan sen omista asetuksista.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="86"/>
@@ -777,7 +777,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="210"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="219"/>
@@ -819,7 +819,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="286"/>
         <source>Wipe device (DELETE)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjää laite (POISTA)</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="295"/>
@@ -1718,7 +1718,7 @@
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="788"/>
         <source>WiFi SSID(s), comma-separated, e.g. MyHome, MyHome-5G</source>
-        <translation type="unfinished">WiFi SSID, esim. Kotiverkko</translation>
+        <translation>WiFi SSID:t pilkulla erotettuna, esim. Kotiverkko, Kotiverkko-5G</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="763"/>
