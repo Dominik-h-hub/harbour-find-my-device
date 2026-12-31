@@ -26,17 +26,17 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="146"/>
         <source>Shown commands</source>
-        <translation type="unfinished"></translation>
+        <translation>Näidatud käsud</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="152"/>
         <source>Request the current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Küsi praegust asukohta</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
@@ -46,7 +46,7 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="153"/>
         <source>Let the device ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Luba seadmel heliseda</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
@@ -56,7 +56,7 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="154"/>
         <source>Lock the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukusta ekraan</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
@@ -66,22 +66,22 @@
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="155"/>
         <source>Take a photo (back and front camera)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pildista (esi- ja tagakaameraga)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>DELETE</source>
-        <translation type="unfinished">DELETE</translation>
+        <translation>DELETE</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="156"/>
         <source>Wipe the device (long-press menu)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kustuta kogu seadme sisu (pikk vajutus menüüs)</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="173"/>
         <source>Hidden commands only disappear from this app. What the remote device accepts is set in its own settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Peidetud käsud kaovad ainult sellest rakendusest. See, mida kaugseade vastu võtab, määratakse selle enda seadistused.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AddDevicePage.qml" line="86"/>
@@ -777,7 +777,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="210"/>
         <source>GPS</source>
-        <translation type="unfinished"></translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="219"/>
@@ -819,7 +819,7 @@
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="286"/>
         <source>Wipe device (DELETE)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kustuta seadme sisu (DELETE)</translation>
     </message>
     <message>
         <location filename="../qml/pages/DevicesView.qml" line="295"/>
